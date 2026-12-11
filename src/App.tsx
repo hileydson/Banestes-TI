@@ -17,6 +17,7 @@ import Ranking from './pages/Ranking'
 import InstalarApp from './pages/InstalarApp'
 import { mustInstallFirst } from './lib/pwa'
 import Configuracoes from './pages/Configuracoes'
+import Admin from './pages/Admin'
 
 export default function App() {
   const { ready, authReady, user, profile, backend } = useSession()
@@ -71,6 +72,7 @@ export default function App() {
               <Route path="/estudo" element={<Estudo />} />
               <Route path="/ranking" element={<Ranking />} />
               <Route path="/config" element={<Configuracoes />} />
+              <Route path="/admin" element={<Admin />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </motion.div>

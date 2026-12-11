@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { motion } from 'motion/react'
-import { AREA_BY_ID, MATERIA_BY_ID } from '../lib/materias'
+import { MATERIA_BY_ID } from '../lib/materias'
 import { materiaDaQuestao } from '../lib/cargos'
 import { useSession } from '../lib/session'
-import { HelpCircle } from 'lucide-react'
+import { HelpCircle, X } from 'lucide-react'
 import { LETRAS, NAO_SEI, type Question } from '../lib/questions'
 import SeloReal from './SeloReal'
 
@@ -22,7 +22,10 @@ export default function QuestionView({ q, numero, total, ordem, marcada, onMarca
   const { cargo } = useSession()
   // nome e cor da matéria como aparecem no perfil (ex.: Matemática Financeira no Técnico Bancário)
   const m = materiaDaQuestao(q, cargo) ?? MATERIA_BY_ID[q.m]
-  const area = AREA_BY_ID[q.area]
+  // Riscar alternativas é só um recurso visual para eliminar hipóteses: não afeta a resposta nem a pontuação
+  const [riscadas, setRiscadas] = useState<{ id: string; set: number[] }>({ id: q.id, set: [] })
+  const set = riscadas.id === q.id ? riscadas.set : []
+  const riscar = (orig: number) => setRiscadas({ id: q.id, set: set.includes(orig) ? set.filter((x) => x !== orig) : [...set, orig] })
   return (
     <motion.div
       key={q.id}
@@ -36,29 +39,39 @@ export default function QuestionView({ q, numero, total, ordem, marcada, onMarca
         <span className="badge" style={{ background: m.cor + '26', color: m.cor, borderColor: m.cor + '55' }}>
           {m.nome}
         </span>
-        {area && area.materia === 'ESP' && <span className="badge subtle">{area.nome}</span>}
         <SeloReal q={q} modoReal={modoReal} />
         <span className="q-num">
           Questão {numero} de {total}
         </span>
       </div>
-      <div className="q-assunto">{q.s}</div>
+      {/* O assunto e a área ficam escondidos durante o teste e a prova (na prova real não há essa dica); só aparecem na correção (Review) */}
       {q.t && <div className="q-texto">{renderText(q.t)}</div>}
       <div className="q-enunciado">{renderText(q.q)}</div>
       <div className="options">
         {ordem.map((orig, i) => (
-          <motion.button
-            key={orig}
-            className={'option' + (marcada === orig ? ' selected' : '')}
-            onClick={() => onMarcar(orig)}
-            whileTap={{ scale: 0.98 }}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.04 * i }}
-          >
-            <span className="letter">{LETRAS[i]}</span>
-            <span className="opt-text">{renderText(q.o[orig])}</span>
-          </motion.button>
+          <div key={orig} className={'option-row' + (set.includes(orig) ? ' riscada' : '')}>
+            <motion.button
+              className={'option' + (marcada === orig ? ' selected' : '')}
+              onClick={() => onMarcar(orig)}
+              whileTap={{ scale: 0.98 }}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.04 * i }}
+            >
+              <span className="letter">{LETRAS[i]}</span>
+              <span className="opt-text">{renderText(q.o[orig])}</span>
+            </motion.button>
+            <button
+              type="button"
+              className="riscar-btn"
+              onClick={() => riscar(orig)}
+              aria-pressed={set.includes(orig)}
+              aria-label={`Riscar alternativa ${LETRAS[i]}`}
+              title="Riscar (só visual)"
+            >
+              <X size={16} />
+            </button>
+          </div>
         ))}
         {permitirNaoSei && (
           <motion.button

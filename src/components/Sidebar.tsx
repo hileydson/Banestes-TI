@@ -1,7 +1,9 @@
 import { NavLink } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { BarChart3, BookOpen, FileText, Layers, LogOut, PlayCircle, Settings, Stamp, Trophy, X } from 'lucide-react'
+import { BarChart3, BookOpen, FileText, Layers, LogOut, PlayCircle, Settings, ShieldCheck, Stamp, Trophy, X } from 'lucide-react'
 import { useSession } from '../lib/session'
+import { ehAdmin } from '../lib/ajustes'
+import { useVersao } from '../lib/versao'
 
 const itens = [
   { to: '/', label: 'Teste rápido', icon: PlayCircle },
@@ -16,6 +18,7 @@ const itens = [
 
 export default function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { profile, user, backend, cargo } = useSession()
+  const v = useVersao()
   return (
     <AnimatePresence>
       {open && (
@@ -40,7 +43,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
               </button>
             </div>
             <nav>
-              {itens.map((it, i) => (
+              {[...itens, ...(ehAdmin(user) ? [{ to: '/admin', label: 'Administração', icon: ShieldCheck }] : [])].map((it, i) => (
                 <motion.div key={it.to} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 * i + 0.1 }}>
                   <NavLink to={it.to} end onClick={onClose} className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')}>
                     <it.icon size={20} />
@@ -49,6 +52,18 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
                 </motion.div>
               ))}
             </nav>
+            <div className={'versao' + (v.desatualizado ? ' velha' : '')}>
+              <span title={v.desatualizado ? 'Há uma versão mais nova do app' : v.sinal === '*' ? 'Atualizado hoje' : 'Versão do app'}>
+                {v.sinal}v{v.versao}
+              </span>
+              {v.desatualizado && (
+                <button className="btn primary sm" onClick={v.atualizar} disabled={v.atualizando}>
+                  {v.atualizando ? 'Atualizando…' : 'Atualizar'}
+                </button>
+              )}
+              {!v.desatualizado && v.sinal === '*' && <small>atualizado hoje</small>}
+              {v.desatualizado && <small>nova versão disponível</small>}
+            </div>
             <div className="sidebar-foot">
               <div className="mini-stats">
                 <div>

@@ -3,7 +3,8 @@ import { recentesDoHistorico, registrarResposta } from './aproveitamento'
 import { cargoDoPerfil, type Cargo, type CargoId } from './cargos'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { getBackend, type Backend } from './backend'
-import { loadQuestions, getQuestion, type Question } from './questions'
+import { loadQuestions, getQuestion, aplicarAjustes, type Question } from './questions'
+import { gravarCache, lerCache } from './ajustes'
 import type { MateriaId } from './materias'
 import { emptyProfile, type AppUser, type Attempt, type EstudoState, type Profile, type Progress, type QuickTestState, type Score } from './types'
 
@@ -21,6 +22,7 @@ interface SessionCtx {
   setCargo(c: CargoId): Promise<void>
   record(tipo: Attempt['tipo'], respostas: Resposta[], extra?: Partial<Attempt>): Promise<Attempt>
   reloadProfile(): Promise<void>
+  reloadAjustes(): Promise<void>
   bumpQuickStarts(): Promise<number>
   quickTest: QuickTestState | null
   saveQuickTest(t: QuickTestState | null): Promise<void>
@@ -69,6 +71,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     loadQuestions().then(setQuestions)
     return () => unsub()
   }, [])
+
+  // Ajustes do banco feitos pelo administrador: usa a cópia do aparelho na hora e atualiza pela rede
+  const reloadAjustes = useCallback(async () => {
+    if (!backend) return
+    const lista = await backend.listAjustes()
+    gravarCache(lista)
+    setQuestions(aplicarAjustes(lista))
+  }, [backend])
+  useEffect(() => {
+    if (!backend || !user) return
+    const guardados = lerCache()
+    if (guardados.length) loadQuestions().then(() => setQuestions(aplicarAjustes(guardados)))
+    loadQuestions()
+      .then(() => reloadAjustes())
+      .catch(() => {})
+  }, [backend, user, reloadAjustes])
 
   useEffect(() => {
     if (!backend) return
@@ -298,6 +316,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setCargo,
         record,
         reloadProfile,
+        reloadAjustes,
         bumpQuickStarts,
         quickTest,
         saveQuickTest,

@@ -1,4 +1,5 @@
 import type { MateriaId, Slot } from './materias'
+import { aplicar, type Ajuste } from './ajustes'
 import { materiaDoCargo, pertence, type Cargo } from './cargos'
 
 // Formato compacto usado nos arquivos JSON do banco
@@ -22,24 +23,40 @@ export interface Question extends RawQuestion {
   area: string
 }
 
+let base: Question[] | null = null // arquivos do app (inclui inativas)
+let ajustes: Ajuste[] = [] // correções e novidades vindas do Firestore (tela de administrador)
 let cache: Question[] | null = null
 let byId: Map<string, Question> | null = null
+
+// Banco efetivo = arquivos do app + ajustes (por id). Inativas saem do sorteio e das contagens,
+// mas seguem acessíveis por id para testes e provas antigos.
+function montar() {
+  if (!base) return
+  const mapa = new Map(base.map((q) => [q.id, q as RawQuestion]))
+  for (const a of ajustes) mapa.set(a.id, aplicar(mapa.get(a.id), a))
+  const all: Question[] = [...mapa.values()].map((q) => ({ ...q, area: q.a ?? q.m }))
+  cache = all.filter((q) => !q.inativa)
+  byId = new Map(all.map((q) => [q.id, q]))
+}
 
 export async function loadQuestions(): Promise<Question[]> {
   if (cache) return cache
   const mods = import.meta.glob<{ default: RawQuestion[] }>('../data/questoes/*.json')
   const parts = await Promise.all(Object.values(mods).map((load) => load()))
-  const all: Question[] = []
-  for (const p of parts) {
-    for (const q of p.default) {
-      all.push({ ...q, area: q.a ?? q.m })
-    }
-  }
-  // Questões inativas saem do sorteio e das contagens, mas seguem acessíveis por id
-  cache = all.filter((q) => !q.inativa)
-  byId = new Map(all.map((q) => [q.id, q]))
-  return cache
+  base = parts.flatMap((p) => p.default.map((q) => ({ ...q, area: q.a ?? q.m })))
+  montar()
+  return cache!
 }
+
+/** Aplica os ajustes do administrador por cima do banco do app e devolve o banco efetivo */
+export function aplicarAjustes(lista: Ajuste[]): Question[] {
+  ajustes = lista
+  montar()
+  return cache ?? []
+}
+
+/** Questão como está no banco do app, sem ajustes (para o administrador comparar) */
+export const questaoOriginal = (id: string): RawQuestion | undefined => base?.find((q) => q.id === id)
 
 export function getQuestion(id: string): Question | undefined {
   return byId?.get(id)
