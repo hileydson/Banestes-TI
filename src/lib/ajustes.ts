@@ -1,5 +1,6 @@
 import type { AppUser } from './types'
 import type { RawQuestion } from './questions'
+import { firebaseConfig } from './firebaseConfig'
 
 // Ajustes do banco de questões feitos pela tela de administrador. Ficam no Firestore (coleção
 // `questoes_ajustes`, um documento por questão) e são aplicados por cima dos arquivos do app, pelo id:
@@ -8,7 +9,8 @@ import type { RawQuestion } from './questions'
 export const COLECAO_AJUSTES = 'questoes_ajustes'
 export const ADMIN_USERNAME = 'hileydson' // as regras do Firestore (firestore.rules) restringem a escrita a esta conta
 
-export const ehAdmin = (u: AppUser | null | undefined) => !!u && u.provider !== 'google' && u.username === ADMIN_USERNAME
+// No modo local (sem Firebase, só no seu computador) qualquer conta é administradora; publicado, só a conta hileydson
+export const ehAdmin = (u: AppUser | null | undefined) => !!u && (!firebaseConfig || (u.provider !== 'google' && u.username === ADMIN_USERNAME))
 
 // Um ajuste é uma questão completa (nova ou substituta) ou um trecho com `id` + campos a trocar
 export type Ajuste = Partial<RawQuestion> & { id: string }

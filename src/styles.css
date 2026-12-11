@@ -236,8 +236,10 @@ code {
 .sidebar {
   position: fixed;
   top: 0;
-  bottom: 0;
   left: 0;
+  /* altura da área realmente visível (sem a barra do navegador), para o rodapé ficar rente ao limite da tela */
+  height: 100vh;
+  height: 100dvh;
   width: min(300px, 85vw);
   z-index: 50;
   background: linear-gradient(180deg, #13214d, #0b1530);
@@ -288,6 +290,12 @@ code {
   flex-direction: column;
   gap: 6px;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto; /* só rola se a tela for baixa demais para todas as opções */
+}
+.sidebar .versao,
+.sidebar-foot {
+  flex-shrink: 0;
 }
 .nav-item {
   display: flex;

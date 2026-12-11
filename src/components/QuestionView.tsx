@@ -52,7 +52,11 @@ export default function QuestionView({ q, numero, total, ordem, marcada, onMarca
           <div key={orig} className={'option-row' + (set.includes(orig) ? ' riscada' : '')}>
             <motion.button
               className={'option' + (marcada === orig ? ' selected' : '')}
-              onClick={() => onMarcar(orig)}
+              onClick={() => {
+                // marcar uma alternativa que estava riscada tira o risco: ela volta a ser uma opção válida
+                if (set.includes(orig)) riscar(orig)
+                onMarcar(orig)
+              }}
               whileTap={{ scale: 0.98 }}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
