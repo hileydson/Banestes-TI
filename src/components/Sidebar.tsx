@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { BarChart3, BookOpen, FileText, Layers, LogOut, PlayCircle, Settings, ShieldCheck, Stamp, Trophy, X } from 'lucide-react'
+import { BarChart3, Bookmark, BookOpen, FileText, Layers, LogOut, PlayCircle, Settings, ShieldCheck, Stamp, Trophy, X } from 'lucide-react'
 import { useSession } from '../lib/session'
 import { ehAdmin } from '../lib/ajustes'
 import { useVersao } from '../lib/versao'
@@ -11,6 +11,7 @@ const itens = [
   { to: '/real', label: 'Teste prova real', icon: Stamp },
   { to: '/prova', label: 'Prova', icon: FileText },
   { to: '/estudo', label: 'Estudo', icon: BookOpen },
+  { to: '/salvas', label: 'Questões salvas', icon: Bookmark },
   { to: '/resultados', label: 'Ver resultados', icon: BarChart3 },
   { to: '/ranking', label: 'Ranking', icon: Trophy },
   { to: '/config', label: 'Configurações', icon: Settings }

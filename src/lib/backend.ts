@@ -1,6 +1,6 @@
 import { firebaseConfig } from './firebaseConfig'
 import { COLECAO_AJUSTES, limpar, type Ajuste } from './ajustes'
-import type { AppUser, Attempt, EstudoState, ExamState, Profile, Progress, QuickTestState, TestSlot } from './types'
+import type { AppUser, Attempt, EstudoState, ExamState, Profile, Progress, QuickTestState, Salvas, TestSlot } from './types'
 
 // Documento (em users/{uid}/private) onde cada tipo de teste fica salvo enquanto pausado/em revisão
 const docTeste = (slot: TestSlot) => (slot === 'materia' ? 'materiaTest' : slot === 'real' ? 'realTest' : 'quickTest')
@@ -32,6 +32,8 @@ export interface Backend {
   saveQuickTest(uid: string, t: QuickTestState | null, slot?: TestSlot): Promise<void>
   getEstudo(uid: string): Promise<EstudoState>
   saveEstudo(uid: string, e: EstudoState): Promise<void>
+  getSalvas(uid: string): Promise<Salvas>
+  setSalva(uid: string, id: string, valor: Salvas[string] | null): Promise<void> // null remove
   // Ajustes do banco de questões (leitura: qualquer usuário; escrita: só o administrador)
   listAjustes(): Promise<Ajuste[]>
   saveAjustes(lista: Ajuste[], mesclar?: boolean): Promise<void>
@@ -171,6 +173,12 @@ async function createFirebaseBackend(): Promise<Backend> {
       return { entendidos: d.entendidos ?? {}, pausa: d.pausa ?? null }
     },
     saveEstudo: (uid, e) => fs.setDoc(fs.doc(db, 'users', uid, 'private', 'estudo'), JSON.parse(JSON.stringify(e))),
+    getSalvas: async (uid) => {
+      const s = await fs.getDoc(fs.doc(db, 'users', uid, 'private', 'salvas'))
+      return s.exists() ? ((s.data().itens as Salvas) ?? {}) : {}
+    },
+    // grava só a questão alterada, para não apagar o que foi salvo em outro aparelho
+    setSalva: (uid, id, valor) => fs.setDoc(fs.doc(db, 'users', uid, 'private', 'salvas'), { itens: { [id]: valor ?? fs.deleteField() } }, { merge: true }),
     listAjustes: async () => {
       const s = await fs.getDocs(fs.collection(db, COLECAO_AJUSTES))
       return s.docs.map((d) => limpar(d.data() as Ajuste))
@@ -201,6 +209,7 @@ function createLocalBackend(): Backend {
     exams: Record<string, Record<string, ExamState>>
     quick?: Record<string, QuickTestState | null>
     estudo?: Record<string, EstudoState>
+    salvas?: Record<string, Salvas>
     ajustes?: Record<string, Ajuste>
   }
   const load = (): DB => {
@@ -321,6 +330,16 @@ function createLocalBackend(): Backend {
     async saveEstudo(uid, e) {
       const db = load()
       ;(db.estudo ??= {})[uid] = e
+      save(db)
+    },
+    async getSalvas(uid) {
+      return load().salvas?.[uid] ?? {}
+    },
+    async setSalva(uid, id, valor) {
+      const db = load()
+      const itens = ((db.salvas ??= {})[uid] ??= {})
+      if (valor) itens[id] = valor
+      else delete itens[id]
       save(db)
     },
     async listAjustes() {

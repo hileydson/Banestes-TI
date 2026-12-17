@@ -6,6 +6,7 @@ import { useSession } from '../lib/session'
 import { materiaDoCargo, pertence, type MateriaCargo } from '../lib/cargos'
 import { ehReal, getQuestion, pickQuestions, randomOrder } from '../lib/questions'
 import QuestionView from '../components/QuestionView'
+import BotaoSalvar from '../components/BotaoSalvar'
 import Review, { type ReviewItem } from '../components/Review'
 import InsightModal from '../components/InsightModal'
 import { acertadasParaSorteio, progressoMaterias } from '../lib/zeradas'
@@ -182,7 +183,7 @@ export function TesteCurto({ modo }: { modo: TestSlot }) {
     setFase('teste')
   }
 
-  const marcar = (orig: number) => {
+  const marcar = (orig: number | undefined) => {
     if (!teste) return
     const itens = teste.itens.map((it, i) => (i === teste.atual ? { ...it, marcada: orig } : it))
     setTeste({ ...teste, itens })
@@ -378,16 +379,19 @@ export function TesteCurto({ modo }: { modo: TestSlot }) {
         </div>
       )}
       {teste.repetidas > 0 && <div className="alert info">Algumas matérias já foram 100% acertadas por você — {teste.repetidas} questão(ões) repetida(s) para completar o teste.</div>}
-      <div className="progress-wrap">
+      <div className="progress-wrap com-salvar">
         <div className="progress">
           <motion.div className="progress-fill" animate={{ width: `${(respondidas / teste.itens.length) * 100}%` }} />
         </div>
         <span>
           {respondidas}/{teste.itens.length}
         </span>
-        <button className="btn ghost sm" onClick={pausar}>
-          <Pause size={16} /> Pausar
-        </button>
+        <div className="col-acoes">
+          <button className="btn ghost sm" onClick={pausar}>
+            <Pause size={16} /> Pausar
+          </button>
+          <BotaoSalvar id={q.id} ordem={item.ordem} />
+        </div>
       </div>
       <div className="dots">
         {teste.itens.map((it, i) => (
@@ -402,7 +406,7 @@ export function TesteCurto({ modo }: { modo: TestSlot }) {
         ))}
       </div>
       <AnimatePresence mode="wait">
-        <QuestionView key={q.id} q={q} numero={teste.atual + 1} total={teste.itens.length} ordem={item.ordem} marcada={item.marcada} onMarcar={marcar} permitirNaoSei modoReal={real} />
+        <QuestionView key={q.id} q={q} numero={teste.atual + 1} total={teste.itens.length} ordem={item.ordem} marcada={item.marcada} onMarcar={marcar} onDesmarcar={() => marcar(undefined)} permitirNaoSei modoReal={real} />
       </AnimatePresence>
       <div className="quiz-nav">
         <button className="btn ghost" disabled={teste.atual === 0} onClick={() => setTeste({ ...teste, atual: teste.atual - 1 })}>

@@ -67,6 +67,9 @@ export interface EstudoState {
   pausa?: EstudoPausa | null
 }
 
+// Questões que o aluno marcou para rever: id da questão -> quando salvou e a ordem em que viu as alternativas
+export type Salvas = Record<string, { em: number; ordem: number[] }>
+
 export interface Attempt {
   id: string
   tipo: 'teste' | 'prova'

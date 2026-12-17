@@ -9,6 +9,7 @@ import { acertadasParaSorteio } from '../lib/zeradas'
 import { scrollToTop } from '../lib/scroll'
 import { notaEdital } from '../lib/insights'
 import QuestionView from '../components/QuestionView'
+import BotaoSalvar from '../components/BotaoSalvar'
 import Review from '../components/Review'
 import InsightModal from '../components/InsightModal'
 import { ScoreRing } from './Inicio'
@@ -308,9 +309,12 @@ function ProvaEmCurso({ inicial, onPausar, onConcluir }: { inicial: ExamState; o
             {respondidas}/{total}
           </small>
         </div>
-        <button className="btn ghost sm" onClick={pausar} disabled={salvando}>
-          <Pause size={16} /> Pausar
-        </button>
+        <div className="col-acoes">
+          <button className="btn ghost sm" onClick={pausar} disabled={salvando}>
+            <Pause size={16} /> Pausar
+          </button>
+          <BotaoSalvar id={q.id} ordem={item.ordem} />
+        </div>
       </div>
       <div className="progress">
         <motion.div className="progress-fill" animate={{ width: `${(respondidas / total) * 100}%` }} />
@@ -354,6 +358,13 @@ function ProvaEmCurso({ inicial, onPausar, onConcluir }: { inicial: ExamState; o
           ordem={item.ordem}
           marcada={exam.respostas[q.id]}
           onMarcar={(orig) => setExam((e) => ({ ...e, respostas: { ...e.respostas, [q.id]: orig } }))}
+          onDesmarcar={() =>
+            setExam((e) => {
+              const respostas = { ...e.respostas }
+              delete respostas[q.id]
+              return { ...e, respostas }
+            })
+          }
         />
       </AnimatePresence>
 

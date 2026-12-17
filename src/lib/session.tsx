@@ -6,7 +6,7 @@ import { getBackend, type Backend } from './backend'
 import { loadQuestions, getQuestion, aplicarAjustes, type Question } from './questions'
 import { gravarCache, lerCache } from './ajustes'
 import type { MateriaId } from './materias'
-import { emptyProfile, type AppUser, type Attempt, type EstudoState, type Profile, type Progress, type QuickTestState, type Score } from './types'
+import { emptyProfile, type AppUser, type Attempt, type EstudoState, type Profile, type Progress, type QuickTestState, type Salvas, type Score } from './types'
 
 interface SessionCtx {
   ready: boolean
@@ -32,6 +32,8 @@ interface SessionCtx {
   saveRealTest(t: QuickTestState | null): Promise<void>
   estudo: EstudoState
   updateEstudo(fn: (e: EstudoState) => EstudoState): Promise<void>
+  salvas: Salvas
+  alternarSalva(id: string, ordem: number[]): Promise<void> // salva a questão ou tira da lista
 }
 
 export interface Resposta {
@@ -57,6 +59,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [estudo, setEstudo] = useState<EstudoState>({ entendidos: {}, pausa: null })
   const estudoRef = useRef(estudo)
   estudoRef.current = estudo
+  const [salvas, setSalvas] = useState<Salvas>({})
+  const salvasRef = useRef(salvas)
+  salvasRef.current = salvas
 
   useEffect(() => {
     let unsub = () => {}
@@ -101,14 +106,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     let timer: ReturnType<typeof setTimeout> | undefined
     // Se a conexão falhar (ex.: aba voltando de suspensão), tenta de novo em vez de tratar como “sem perfil”
     const carregar = (tentativa: number) => {
-      Promise.all([backend.getProfile(user.uid), backend.getProgress(user.uid), backend.getQuickTest(user.uid), backend.getQuickTest(user.uid, 'materia'), backend.getQuickTest(user.uid, 'real'), backend.getEstudo(user.uid)])
-        .then(([p, pr, qt, mt, rt, es]) => {
+      Promise.all([backend.getProfile(user.uid), backend.getProgress(user.uid), backend.getQuickTest(user.uid), backend.getQuickTest(user.uid, 'materia'), backend.getQuickTest(user.uid, 'real'), backend.getEstudo(user.uid), backend.getSalvas(user.uid)])
+        .then(([p, pr, qt, mt, rt, es, sv]) => {
           if (cancelado) return
           setProfile(p)
           setQuickTest(qt)
           setMateriaTest(mt)
           setRealTest(rt)
           setEstudo(es)
+          setSalvas(sv)
           setProgress({ correct: pr.correct ?? [], wrongCount: pr.wrongCount ?? {}, quickStarts: pr.quickStarts ?? 0 })
           setReconectando(false)
           setDataReady(true)
@@ -262,6 +268,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [backend, user]
   )
 
+  const alternarSalva = useCallback(
+    async (id: string, ordem: number[]) => {
+      const valor = salvasRef.current[id] ? null : { em: Date.now(), ordem }
+      const novo = { ...salvasRef.current }
+      if (valor) novo[id] = valor
+      else delete novo[id]
+      salvasRef.current = novo
+      setSalvas(novo)
+      if (backend && user) await backend.setSalva(user.uid, id, valor).catch(() => {})
+    },
+    [backend, user]
+  )
+
   // Troca o perfil (cargo): os testes pausados eram do outro perfil e são descartados; as provas ficam guardadas por perfil
   const setCargo = useCallback(
     async (c: CargoId) => {
@@ -325,7 +344,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         realTest,
         saveRealTest,
         estudo,
-        updateEstudo
+        updateEstudo,
+        salvas,
+        alternarSalva
       }}
     >
       {children}

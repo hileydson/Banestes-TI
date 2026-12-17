@@ -15,11 +15,12 @@ interface Props {
   ordem: number[]
   marcada?: number
   onMarcar(original: number): void
+  onDesmarcar(): void
   permitirNaoSei?: boolean
   modoReal?: boolean // teste prova real: marca também as questões que só completam o teste
 }
 
-export default function QuestionView({ q, numero, total, ordem, marcada, onMarcar, permitirNaoSei, modoReal }: Props) {
+export default function QuestionView({ q, numero, total, ordem, marcada, onMarcar, onDesmarcar, permitirNaoSei, modoReal }: Props) {
   const { cargo } = useSession()
   // nome e cor da matéria como aparecem no perfil (ex.: Matemática Financeira no Técnico Bancário)
   const m = materiaDaQuestao(q, cargo) ?? MATERIA_BY_ID[q.m]
@@ -69,7 +70,11 @@ export default function QuestionView({ q, numero, total, ordem, marcada, onMarca
             <button
               type="button"
               className="riscar-btn"
-              onClick={() => riscar(orig)}
+              onClick={() => {
+                // riscar a alternativa marcada tira a seleção dela
+                if (!set.includes(orig) && marcada === orig) onDesmarcar()
+                riscar(orig)
+              }}
               aria-pressed={set.includes(orig)}
               aria-label={`Riscar alternativa ${LETRAS[i]}`}
               title="Riscar (só visual)"
@@ -140,7 +145,7 @@ export function renderText(s: string) {
         i++
       }
       out.push(
-        <pre key={i} className="code-block">
+        <pre key={`codigo-${i}`} className="code-block">
           <code>{bloco.join('\n')}</code>
         </pre>
       )
@@ -151,7 +156,7 @@ export function renderText(s: string) {
       while (i < linhas.length && ehTabela(linhas[i])) linhasTab.push(celulas(linhas[i++]))
       const [cab, ...corpo] = linhasTab
       out.push(
-        <div key={i} className="tabela-wrap">
+        <div key={`tabela-${i}`} className="tabela-wrap">
           <table className="q-tabela">
             <thead>
               <tr>

@@ -18,6 +18,7 @@ import InstalarApp from './pages/InstalarApp'
 import { mustInstallFirst } from './lib/pwa'
 import Configuracoes from './pages/Configuracoes'
 import Admin from './pages/Admin'
+import Salvas from './pages/Salvas'
 
 export default function App() {
   const { ready, authReady, user, profile, backend } = useSession()
@@ -70,6 +71,7 @@ export default function App() {
               <Route path="/resultados" element={<Resultados />} />
               <Route path="/prova" element={<Prova />} />
               <Route path="/estudo" element={<Estudo />} />
+              <Route path="/salvas" element={<Salvas />} />
               <Route path="/ranking" element={<Ranking />} />
               <Route path="/config" element={<Configuracoes />} />
               <Route path="/admin" element={<Admin />} />
