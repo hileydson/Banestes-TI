@@ -6,6 +6,7 @@ import { useSession } from '../lib/session'
 import { HelpCircle, X } from 'lucide-react'
 import { LETRAS, NAO_SEI, type Question } from '../lib/questions'
 import SeloReal from './SeloReal'
+import { arejar } from '../lib/arejar'
 
 interface Props {
   q: Question
@@ -45,8 +46,8 @@ export default function QuestionView({ q, numero, total, ordem, marcada, onMarca
         </span>
       </div>
       {/* O assunto e a área ficam escondidos durante o teste e a prova (na prova real não há essa dica); só aparecem na correção (Review) */}
-      {q.t && <div className="q-texto">{renderText(q.t)}</div>}
-      <div className="q-enunciado">{renderText(q.q)}</div>
+      {q.t && <div className="q-texto">{renderLongo(q.t)}</div>}
+      <div className="q-enunciado">{renderLongo(q.q, true)}</div>
       <div className="options">
         {ordem.map((orig, i) => (
           <div key={orig} className={'option-row' + (set.includes(orig) ? ' riscada' : '')}>
@@ -112,8 +113,11 @@ const ehCodigo = (l: string) => l.startsWith('    ') || l.startsWith('\t')
 const ehTabela = (l: string) => l.trimStart().startsWith('|')
 const celulas = (l: string) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim())
 // Itens de enunciado (I., II., 1., 1), a., − ...) ganham recuo próprio
-const ehItem = (l: string) => /^((I{1,3}|IV|V|VI{1,3}|IX|X|XI{1,2})\s*[.)−–-]|\d{1,2}[.)]|−)\s/.test(l)
+const ehItem = (l: string) => /^(\((\d{1,2}|[IVX]+|[a-h])\)|(I{1,3}|IV|V|VI{1,3}|IX|X|XI{1,2})\s*[.)−–-]|\d{1,2}[.)]|[a-h]\)|−)\s/.test(l)
 const ehSubitem = (l: string) => /^\s+[a-z][.)]\s/.test(l)
+
+// Enunciados e explicações longos: itens enumerados e parágrafos em linhas separadas
+export const renderLongo = (s: string, comando = false) => renderText(arejar(s, comando))
 
 // Texto do banco de questões: linhas, blocos de código (4 espaços), tabelas (| a | b |) e itens
 export function renderText(s: string) {
@@ -121,8 +125,14 @@ export function renderText(s: string) {
   const linhas = s.split('\n')
   const out: ReactNode[] = []
   let i = 0
+  let novoParagrafo = false
   while (i < linhas.length) {
     const l = linhas[i]
+    if (!l.trim()) {
+      novoParagrafo = true
+      i++
+      continue
+    }
     if (ehCodigo(l)) {
       const bloco: string[] = []
       while (i < linhas.length && (ehCodigo(linhas[i]) || (linhas[i] === '' && ehCodigo(linhas[i + 1] ?? '')))) {
@@ -165,10 +175,11 @@ export function renderText(s: string) {
       continue
     }
     out.push(
-      <span key={i} className={'q-linha' + (ehSubitem(l) ? ' q-subitem' : ehItem(l) ? ' q-item' : '')}>
+      <span key={i} className={'q-linha' + (ehSubitem(l) ? ' q-subitem' : ehItem(l) ? ' q-item' : '') + (novoParagrafo ? ' q-par' : '')}>
         {inline(ehSubitem(l) ? l.trim() : l)}
       </span>
     )
+    novoParagrafo = false
     i++
   }
   return out

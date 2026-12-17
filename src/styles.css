@@ -746,6 +746,15 @@ code {
 .q-linha + .q-linha {
   margin-top: 6px;
 }
+.q-linha + .q-linha.q-par {
+  margin-top: 14px;
+}
+.q-linha + .q-linha.q-item {
+  margin-top: 8px;
+}
+.q-linha + .q-linha.q-item.q-par {
+  margin-top: 14px;
+}
 .q-linha.q-item {
   padding-left: 1.9em;
   text-indent: -1.9em;

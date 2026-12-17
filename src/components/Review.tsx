@@ -5,7 +5,7 @@ import { AREA_BY_ID, MATERIA_BY_ID } from '../lib/materias'
 import { materiaDaQuestao } from '../lib/cargos'
 import { useSession } from '../lib/session'
 import { getQuestion, LETRAS, NAO_SEI } from '../lib/questions'
-import { renderText } from './QuestionView'
+import { renderLongo, renderText } from './QuestionView'
 import SeloReal from './SeloReal'
 
 export interface ReviewItem {
@@ -73,8 +73,8 @@ function ReviewCard({ item, index, aberto = false }: { item: ReviewItem; index: 
                 {q.rc ? ` – ${q.rc}` : ''}
               </p>
             )}
-            {q.t && <div className="q-texto small">{renderText(q.t)}</div>}
-            <div className="q-enunciado">{renderText(q.q)}</div>
+            {q.t && <div className="q-texto small">{renderLongo(q.t)}</div>}
+            <div className="q-enunciado">{renderLongo(q.q, true)}</div>
             <ul className="review-opts">
               {item.ordem.map((orig, i) => (
                 <li key={orig} className={(orig === q.c ? 'correct ' : '') + (orig === item.marcada && !acertou ? 'wrong' : '')}>
@@ -97,7 +97,7 @@ function ReviewCard({ item, index, aberto = false }: { item: ReviewItem; index: 
             )}
             <div className="explain ok">
               <strong>Resposta correta: {letraDe(q.c)}</strong>
-              <p>{renderText(q.e)}</p>
+              <p>{renderLongo(q.e)}</p>
             </div>
             <details className="all-comments" open={!acertou}>
               <summary>Comentário de todas as alternativas</summary>
