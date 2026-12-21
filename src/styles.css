@@ -2391,9 +2391,16 @@ html.forca-retrato .splash {
 }
 .option-row.riscada .option .opt-text {
   text-decoration: line-through;
+  color: var(--err);
 }
 .option-row.riscada .option {
-  opacity: 0.45;
+  opacity: 0.8;
+  border-color: rgba(239, 68, 68, 0.5);
+  background: rgba(239, 68, 68, 0.12);
+}
+.option-row.riscada .option .letter {
+  background: rgba(239, 68, 68, 0.25);
+  color: var(--err);
 }
 
 /* Administração do banco */

@@ -7,10 +7,14 @@ import { firebaseConfig } from './firebaseConfig'
 // questão nova, correção de texto/gabarito/explicação ou inativação, sem precisar publicar o app.
 
 export const COLECAO_AJUSTES = 'questoes_ajustes'
-export const ADMIN_USERNAME = 'hileydson' // as regras do Firestore (firestore.rules) restringem a escrita a esta conta
+export const ADMIN_USERNAME = 'hileydson' // as regras do Firestore (firestore.rules) restringem a escrita a esta conta e ao UID Google abaixo
 
 // No modo local (sem Firebase, só no seu computador) qualquer conta é administradora; publicado, só a conta hileydson
-export const ehAdmin = (u: AppUser | null | undefined) => !!u && (!firebaseConfig || (u.provider !== 'google' && u.username === ADMIN_USERNAME))
+// UID da conta Google do dono (não é segredo; a permissão real é conferida nas regras do Firestore)
+export const ADMIN_UID_GOOGLE = 'DCxpyi0tk7U3P1LTTANbhXa7hwI3'
+
+export const ehAdmin = (u: AppUser | null | undefined) =>
+  !!u && (!firebaseConfig || u.uid === ADMIN_UID_GOOGLE || (u.provider !== 'google' && u.username === ADMIN_USERNAME))
 
 // Um ajuste é uma questão completa (nova ou substituta) ou um trecho com `id` + campos a trocar
 export type Ajuste = Partial<RawQuestion> & { id: string }
