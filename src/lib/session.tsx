@@ -14,6 +14,7 @@ interface SessionCtx {
   reconectando: boolean
   backend: Backend | null
   user: AppUser | null
+  inativo: boolean // acesso desativado pelo administrador
   profile: Profile | null
   progress: Progress
   questions: Question[]
@@ -48,6 +49,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [backend, setBackend] = useState<Backend | null>(null)
   const [user, setUser] = useState<AppUser | null>(null)
   const [authReady, setAuthReady] = useState(false)
+  const [inativo, setInativo] = useState(false)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [progress, setProgress] = useState<Progress>({ correct: [], wrongCount: {} })
   const [questions, setQuestions] = useState<Question[]>([])
@@ -102,10 +104,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
     setDataReady(false)
     setReconectando(false)
+    setInativo(false)
     let cancelado = false
     let timer: ReturnType<typeof setTimeout> | undefined
     // Se a conexão falhar (ex.: aba voltando de suspensão), tenta de novo em vez de tratar como “sem perfil”
-    const carregar = (tentativa: number) => {
+    const carregar = async (tentativa: number) => {
+      // se a consulta falhar (sem internet, regras ainda não publicadas), o acesso segue normal
+      const bloqueado = await backend.estaInativo(user.uid).catch(() => false)
+      if (cancelado) return
+      if (bloqueado) {
+        // nem carrega os dados: as regras do banco recusam a conta inativa
+        setInativo(true)
+        setProfile(null)
+        setDataReady(true)
+        return
+      }
       Promise.all([backend.getProfile(user.uid), backend.getProgress(user.uid), backend.getQuickTest(user.uid), backend.getQuickTest(user.uid, 'materia'), backend.getQuickTest(user.uid, 'real'), backend.getEstudo(user.uid), backend.getSalvas(user.uid)])
         .then(([p, pr, qt, mt, rt, es, sv]) => {
           if (cancelado) return
@@ -327,6 +340,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         reconectando,
         backend,
         user,
+        inativo,
         profile,
         progress,
         questions,

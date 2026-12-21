@@ -23,7 +23,8 @@ export default function Ranking() {
     if (!backend) return
     setAtualizando(true)
     try {
-      setPerfis(await backend.listProfiles())
+      const [lista, inativos] = await Promise.all([backend.listProfiles(), backend.listInativos().catch((): string[] => [])])
+      setPerfis(lista.filter((p) => !inativos.includes(p.uid)))
       setAtualizadoEm(new Date())
     } finally {
       setAtualizando(false)

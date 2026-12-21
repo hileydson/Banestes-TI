@@ -32,6 +32,10 @@ export interface Backend {
   saveQuickTest(uid: string, t: QuickTestState | null, slot?: TestSlot): Promise<void>
   getEstudo(uid: string): Promise<EstudoState>
   saveEstudo(uid: string, e: EstudoState): Promise<void>
+  // Usuários inativados pelo administrador (não entram no app nem no ranking; os dados ficam guardados)
+  estaInativo(uid: string): Promise<boolean>
+  listInativos(): Promise<string[]>
+  setInativo(uid: string, inativo: boolean): Promise<void>
   getSalvas(uid: string): Promise<Salvas>
   setSalva(uid: string, id: string, valor: Salvas[string] | null): Promise<void> // null remove
   // Ajustes do banco de questões (leitura: qualquer usuário; escrita: só o administrador)
@@ -173,6 +177,14 @@ async function createFirebaseBackend(): Promise<Backend> {
       return { entendidos: d.entendidos ?? {}, pausa: d.pausa ?? null }
     },
     saveEstudo: (uid, e) => fs.setDoc(fs.doc(db, 'users', uid, 'private', 'estudo'), JSON.parse(JSON.stringify(e))),
+    // coleção à parte: o dono do perfil grava o próprio documento, mas só o administrador grava aqui
+    estaInativo: async (uid) => (await fs.getDoc(fs.doc(db, 'usuarios_inativos', uid))).exists(),
+    listInativos: async () => (await fs.getDocs(fs.collection(db, 'usuarios_inativos'))).docs.map((d) => d.id),
+    setInativo: (uid, inativo) =>
+      wrap(() => {
+        const ref = fs.doc(db, 'usuarios_inativos', uid)
+        return inativo ? fs.setDoc(ref, { em: Date.now() }) : fs.deleteDoc(ref)
+      }),
     getSalvas: async (uid) => {
       const s = await fs.getDoc(fs.doc(db, 'users', uid, 'private', 'salvas'))
       return s.exists() ? ((s.data().itens as Salvas) ?? {}) : {}
@@ -210,6 +222,7 @@ function createLocalBackend(): Backend {
     quick?: Record<string, QuickTestState | null>
     estudo?: Record<string, EstudoState>
     salvas?: Record<string, Salvas>
+    inativos?: Record<string, number>
     ajustes?: Record<string, Ajuste>
   }
   const load = (): DB => {
@@ -330,6 +343,18 @@ function createLocalBackend(): Backend {
     async saveEstudo(uid, e) {
       const db = load()
       ;(db.estudo ??= {})[uid] = e
+      save(db)
+    },
+    async estaInativo(uid) {
+      return !!load().inativos?.[uid]
+    },
+    async listInativos() {
+      return Object.keys(load().inativos ?? {})
+    },
+    async setInativo(uid, inativo) {
+      const db = load()
+      if (inativo) (db.inativos ??= {})[uid] = Date.now()
+      else delete db.inativos?.[uid]
       save(db)
     },
     async getSalvas(uid) {

@@ -1,6 +1,17 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Conta inativada pelo administrador não lê nem grava dados de usuários.
+    function ativo() {
+      return !exists(/databases/$(database)/documents/usuarios_inativos/$(request.auth.uid));
+    }
+
+    match /usuarios_inativos/{uid} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null
+        && request.auth.token.email == 'hileydson@usuario.estudo-banestes.app';
+    }
+
     // Perfil público (apelido + estatísticas): qualquer usuário logado lê (ranking); só o dono escreve.
     // Ajustes do banco de questões: todos os usuários logados leem; só a conta administradora escreve
     // (e-mail interno do usuário "hileydson", único porque o e-mail de cada conta é exclusivo).
@@ -11,12 +22,12 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == uid;
+      allow read: if request.auth != null && ativo();
+      allow write: if request.auth != null && request.auth.uid == uid && ativo();
 
       // Progresso, histórico e provas: somente o dono.
       match /{sub=**} {
-        allow read, write: if request.auth != null && request.auth.uid == uid;
+        allow read, write: if request.auth != null && request.auth.uid == uid && ativo();
       }
     }
   }

@@ -19,9 +19,10 @@ import { mustInstallFirst } from './lib/pwa'
 import Configuracoes from './pages/Configuracoes'
 import Admin from './pages/Admin'
 import Salvas from './pages/Salvas'
+import AcessoDesativado from './pages/AcessoDesativado'
 
 export default function App() {
-  const { ready, authReady, user, profile, backend } = useSession()
+  const { ready, authReady, user, inativo, profile, backend } = useSession()
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
 
@@ -30,6 +31,7 @@ export default function App() {
   if (!authReady) return <Splash />
   if (!user) return <Login />
   if (!ready) return <Splash />
+  if (inativo) return <AcessoDesativado />
   if (!profile) return <Apelido />
 
   return (

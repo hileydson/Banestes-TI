@@ -7,6 +7,7 @@ import { useSession } from '../lib/session'
 import { getQuestion, LETRAS, NAO_SEI } from '../lib/questions'
 import { renderLongo, renderText } from './QuestionView'
 import SeloReal from './SeloReal'
+import BotaoSalvar from './BotaoSalvar'
 
 export interface ReviewItem {
   id: string
@@ -67,6 +68,9 @@ function ReviewCard({ item, index, aberto = false }: { item: ReviewItem; index: 
       <AnimatePresence initial={false}>
         {open && (
           <motion.div className="review-body" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
+            <div className="review-salvar">
+              <BotaoSalvar id={q.id} ordem={item.ordem} />
+            </div>
             {q.r && (
               <p className="muted small origem-real">
                 Questão real da FCC: {q.r}

@@ -4,6 +4,7 @@ import { CheckCircle2, FileUp, Search, ShieldCheck, Trash2 } from 'lucide-react'
 import { useSession } from '../lib/session'
 import { ehAdmin, limpar, validarAjuste, type Ajuste } from '../lib/ajustes'
 import { getQuestion, questaoOriginal } from '../lib/questions'
+import AdminUsuarios from '../components/AdminUsuarios'
 
 interface Item {
   ajuste: Ajuste
@@ -184,7 +185,7 @@ export default function Admin() {
   return (
     <div className="config admin">
       <h2 className="page-title">
-        <ShieldCheck /> Administração do banco
+        <ShieldCheck /> Administração
       </h2>
       <p className="muted small">
         Só a sua conta vê esta tela. O que for publicado aqui vale para todos os usuários na próxima vez que abrirem o app, sem precisar publicar uma nova versão.
@@ -266,6 +267,8 @@ export default function Admin() {
           </button>
         </div>
       </div>
+
+      <AdminUsuarios />
 
       <div className="glass config-card">
         <h3>Ajustes publicados</h3>

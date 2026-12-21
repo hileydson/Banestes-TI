@@ -2568,3 +2568,30 @@ html.forca-retrato .splash {
 .estudar-caso li.correct b {
   color: var(--ok);
 }
+.review-salvar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
+/* Administração: usuários */
+.admin-usuario {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.admin-usuario.inativo > div:first-child {
+  opacity: 0.55;
+}
+.acesso-desativado {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+}
