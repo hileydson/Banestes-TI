@@ -1452,6 +1452,37 @@ code {
   box-shadow: 0 0 0 3px #fbbf24, 0 0 18px 4px rgba(251, 191, 36, 0.55);
   animation: podio-brilho 1.8s ease-in-out infinite;
 }
+/* rosto recortado (oval, sem moldura) no lugar do círculo com a inicial: flutua balançando a cabeça */
+.podium-rosto {
+  height: 78px;
+  width: auto;
+  max-width: 72px;
+  object-fit: contain;
+  user-select: none;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45));
+  transform-origin: 50% 90%;
+  animation: rosto-balanca 3.2s ease-in-out infinite;
+}
+.podium-col.p1 .podium-rosto {
+  height: 88px;
+  max-width: 80px;
+  filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.75)) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45));
+}
+.podium-col.p2 .podium-rosto {
+  animation-delay: -1.1s;
+}
+.podium-col.p3 .podium-rosto {
+  animation-delay: -2.2s;
+}
+@keyframes rosto-balanca {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
 .podium-base {
   position: relative;
   overflow: hidden;
@@ -1516,6 +1547,7 @@ code {
   .podium-top,
   .podium-medal,
   .podium-col.p1 .avatar,
+  .podium-rosto,
   .podium-base::after {
     animation: none;
   }
@@ -2578,7 +2610,52 @@ html.forca-retrato .splash {
 .review-salvar {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-bottom: 10px;
+}
+
+.salva-card .review-salvar {
+  justify-content: flex-start;
+  margin-bottom: 0;
+}
+
+/* Popup “Estudar matéria” da revisão: por cima de tudo */
+.estudo-pop-scrim {
+  z-index: 300;
+}
+.modal.estudo-pop {
+  width: min(680px, 100%);
+  max-height: calc(100dvh - 32px);
+  padding: 20px 18px 14px;
+  gap: 8px;
+}
+.estudo-pop-topo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding-right: 36px;
+}
+.estudo-pop-topo h3 {
+  margin: 2px 0 0;
+  font-size: 1.1rem;
+}
+.estudo-pop-corpo.estudo-texto {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  min-height: 0;
+  padding: 10px 4px 4px;
+  font-size: 0.95rem;
+}
+.estudo-pop-rodape {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--card-border);
 }
 
 /* Administração: usuários */

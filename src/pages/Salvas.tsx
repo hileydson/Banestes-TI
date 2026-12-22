@@ -5,6 +5,7 @@ import { pertence } from '../lib/cargos'
 import { getQuestion, LETRAS, type Question } from '../lib/questions'
 import { renderLongo, renderText } from '../components/QuestionView'
 import SeloReal from '../components/SeloReal'
+import BotaoEstudar from '../components/BotaoEstudar'
 
 interface Salva {
   q: Question
@@ -110,9 +111,12 @@ function CartaoSalvo({ item, aberto, onAbrir }: { item: Salva; aberto: boolean; 
               ))}
             </ul>
           </details>
-          <button className="btn ghost sm" onClick={() => alternarSalva(q.id, ordem)}>
-            <BookmarkX size={16} /> Remover das salvas
-          </button>
+          <div className="review-salvar">
+            <BotaoEstudar q={q} />
+            <button className="btn ghost sm" onClick={() => alternarSalva(q.id, ordem)}>
+              <BookmarkX size={16} /> Remover das salvas
+            </button>
+          </div>
         </div>
       )}
     </div>

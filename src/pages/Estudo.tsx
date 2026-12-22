@@ -23,6 +23,7 @@ import { materiaDoCargo, type MateriaCargo } from '../lib/cargos'
 import { blocos, loadEstudo, trechosParaFala, type Assunto, type Bloco } from '../lib/estudo'
 import { falaSuportada, useFala } from '../lib/fala'
 import { rolagemAtual, rolarPara, scrollToTop } from '../lib/scroll'
+import { BlocoView } from '../components/BlocoEstudo'
 
 export default function Estudo() {
   const [assuntos, setAssuntos] = useState<Assunto[] | null>(null)
@@ -371,44 +372,6 @@ function Player({ fala }: { fala: ReturnType<typeof useFala> }) {
   )
 }
 const VELOCIDADES = [1, 1.25, 1.5, 1.75, 0.85]
-
-function BlocoView({ b, ativo, refEl }: { b: Bloco; ativo: boolean; refEl(el: HTMLElement | null): void }) {
-  const cls = ativo ? 'lendo' : undefined
-  if (b.tipo === 'h')
-    return (
-      <h3 ref={refEl} className={cls}>
-        {inline(b.texto)}
-      </h3>
-    )
-  if (b.tipo === 'dica')
-    return (
-      <div ref={refEl} className={'estudo-dica' + (ativo ? ' lendo' : '')}>
-        💡 {inline(b.texto)}
-      </div>
-    )
-  if (b.tipo === 'lista')
-    return (
-      <ul ref={refEl} className={cls}>
-        {b.itens.map((it, i) => (
-          <li key={i}>{inline(it)}</li>
-        ))}
-      </ul>
-    )
-  return (
-    <p ref={refEl} className={cls}>
-      {inline(b.texto)}
-    </p>
-  )
-}
-
-// **negrito** e `código`
-function inline(s: string): ReactNode[] {
-  return s.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((p, i) => {
-    if (p.startsWith('**') && p.endsWith('**')) return <strong key={i}>{p.slice(2, -2)}</strong>
-    if (p.startsWith('`') && p.endsWith('`')) return <code key={i}>{p.slice(1, -1)}</code>
-    return p
-  })
-}
 
 function MateriaChip({ id }: { id: string }) {
   const { cargo } = useSession()

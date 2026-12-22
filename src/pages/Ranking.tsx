@@ -7,6 +7,7 @@ import { totaisPorMateria, zeradasValidas } from '../lib/zeradas'
 import { fmtPct } from '../lib/insights'
 import { aproveitamentoGeral, aproveitamentoMateria, JANELA_RECENTES, type AprovGeral, type AprovMateria } from '../lib/aproveitamento'
 import type { Profile } from '../lib/types'
+import { rostoDe } from '../lib/rostos'
 
 const MIN_QUESTOES_MATERIA = 5 // das últimas 10 da matéria
 const MIN_QUESTOES_APROV = 10 // somando as matérias, para entrar no ranking de aproveitamento
@@ -118,7 +119,11 @@ export default function Ranking() {
                 >
                   <div className="podium-top" style={{ animationDelay: `${pos * 0.35}s` }}>
                     <span className="podium-medal">{pos === 0 ? '👑' : pos === 1 ? '🥈' : '🥉'}</span>
-                    <div className="avatar lg">{p.nickname[0]?.toUpperCase()}</div>
+                    {rostoDe(p.uid) ? (
+                      <img className="podium-rosto" src={rostoDe(p.uid)} alt={p.nickname} draggable={false} />
+                    ) : (
+                      <div className="avatar lg">{p.nickname[0]?.toUpperCase()}</div>
+                    )}
                   </div>
                   <strong>{p.nickname}</strong>
                   <small>{pts(p)} pts</small>
