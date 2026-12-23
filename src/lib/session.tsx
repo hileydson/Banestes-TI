@@ -6,7 +6,7 @@ import { getBackend, type Backend } from './backend'
 import { loadQuestions, getQuestion, aplicarAjustes, type Question } from './questions'
 import { gravarCache, lerCache } from './ajustes'
 import type { MateriaId } from './materias'
-import { emptyProfile, type AppUser, type Attempt, type EstudoState, type Profile, type Progress, type QuickTestState, type Salvas, type Score } from './types'
+import { emptyProfile, type AppUser, type Attempt, type EstudoState, type JogoStats, type Profile, type Progress, type QuickTestState, type Salvas, type Score } from './types'
 
 interface SessionCtx {
   ready: boolean
@@ -35,6 +35,7 @@ interface SessionCtx {
   updateEstudo(fn: (e: EstudoState) => EstudoState): Promise<void>
   salvas: Salvas
   alternarSalva(id: string, ordem: number[]): Promise<void> // salva a questão ou tira da lista
+  atualizarJogo(fn: (j: JogoStats) => JogoStats): Promise<void> // itens e Super Banestes Bros do jogo
 }
 
 export interface Resposta {
@@ -52,6 +53,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [inativo, setInativo] = useState(false)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [progress, setProgress] = useState<Progress>({ correct: [], wrongCount: {} })
+  // perfil mais recente (o jogo grava itens e batalhas em sequência, sem esperar a tela redesenhar)
+  const profileRef = useRef(profile)
+  profileRef.current = profile
+  const progressRef = useRef(progress)
+  progressRef.current = progress
+  // gravações do perfil feitas pelo jogo saem uma de cada vez, cada uma sobre o resultado da anterior
+  const fila = useRef<Promise<unknown>>(Promise.resolve())
+  const naFila = <R,>(fn: () => Promise<R>): Promise<R> => {
+    const r = fila.current.then(fn, fn)
+    fila.current = r.catch(() => {})
+    return r
+  }
   const [questions, setQuestions] = useState<Question[]>([])
   const [dataReady, setDataReady] = useState(false)
   const [reconectando, setReconectando] = useState(false)
@@ -195,7 +208,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   )
 
   const record = useCallback(
-    async (tipo: Attempt['tipo'], respostas: Resposta[], extra: Partial<Attempt> = {}) => {
+    (tipo: Attempt['tipo'], respostas: Resposta[], extra: Partial<Attempt> = {}) => naFila(async () => {
+      const profile = profileRef.current
+      const progress = progressRef.current
       if (!backend || !user || !profile) throw new Error('Sem sessão')
       const p: Profile = structuredClone(profile)
       const pr: Progress = { ...progress, correct: [...progress.correct], wrongCount: { ...progress.wrongCount } }
@@ -256,11 +271,28 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         ...extra
       }
       await Promise.all([backend.saveProfile(p), backend.saveProgress(user.uid, pr), backend.addAttempt(user.uid, attempt)])
+      profileRef.current = p
+      progressRef.current = pr
       setProfile(p)
       setProgress(pr)
       return attempt
-    },
-    [backend, user, profile, progress, questions]
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [backend, user, questions]
+  )
+
+  const atualizarJogo = useCallback(
+    (fn: (j: JogoStats) => JogoStats) => naFila(async () => {
+      const atual = profileRef.current
+      if (!backend || !atual) return
+      const p: Profile = { ...atual, jogo: fn(structuredClone(atual.jogo ?? { v: 0, d: 0, pv: 0, pd: 0 })) }
+      // na tela na hora (itens aparecem ao pegar); se a gravação falhar, fica para a próxima
+      profileRef.current = p
+      setProfile(p)
+      await backend.saveProfile(p).catch(() => {})
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [backend]
   )
 
   const bumpQuickStarts = useCallback(async () => {
@@ -370,7 +402,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         estudo,
         updateEstudo,
         salvas,
-        alternarSalva
+        alternarSalva,
+        atualizarJogo
       }}
     >
       {children}

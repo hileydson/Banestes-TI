@@ -43,6 +43,16 @@ export interface JogoStats {
   pd: number
   guardioes?: Record<string, number>
   estrelas?: number // estrelas coringa: +1 a cada vitória contra outro usuário; usadas para trocar a matéria sorteada
+  itens?: { cura?: number; troca?: number; arma?: number } // itens do Super Banestes Bros
+  armaEquipada?: boolean
+  sbb?: SbbStats
+}
+
+// Super Banestes Bros: fases de plataforma por matéria (10 por matéria). Público, vai para o ranking do modo.
+export interface SbbStats {
+  pontos: number // soma dos recordes de todas as fases de todas as matérias
+  livros?: number // livros juntados para o próximo prêmio (a cada 100 vem um item)
+  mats?: Record<string, { fase: number; melhores: number[] }> // por matéria do perfil: fases concluídas e recorde de cada fase
 }
 
 export interface Progress {

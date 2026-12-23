@@ -1,7 +1,7 @@
 // Músicas e efeitos sonoros gerados na hora pelo navegador (Web Audio): nenhum arquivo de áudio
 // é baixado, então o jogo não pesa no site nem na franquia de tráfego da hospedagem.
 
-export type Faixa = 'hall' | 'biblioteca' | 'sala' | 'arena' | 'batalha' | 'titulo'
+export type Faixa = 'hall' | 'biblioteca' | 'sala' | 'arena' | 'batalha' | 'titulo' | 'sbb' | 'sbbNoite' | 'chefe' | 'mapaSbb'
 export type Efeito =
   | 'selecao'
   | 'confirma'
@@ -16,6 +16,19 @@ export type Efeito =
   | 'convite'
   | 'whoosh'
   | 'fala'
+  | 'pulo'
+  | 'livro'
+  | 'item'
+  | 'tiro'
+  | 'dano'
+  | 'bandeira'
+  | 'mola'
+  | 'bloco'
+  | 'cura'
+  | 'fase'
+  | 'mira'
+  | 'alerta'
+  | 'cano'
 
 interface Musica {
   bpm: number
@@ -101,6 +114,84 @@ const MUSICAS: Record<Faixa, Musica> = {
       if (p % 4 === 2) m.ruido(t, 0.04, 0.02, 8000)
       if (p % 8 === 0) m.nota(t, a[0] - 24, d * 7, 'sine', 0.07, 0.01)
       if (p % 16 === 0) m.nota(t, a[1] + 12, d * 6, 'sine', 0.02, 0.1)
+    }
+  },
+  // Super Banestes Bros: chiptune saltitante, baixo pulando oitava e melodia em onda quadrada
+  sbb: {
+    bpm: 140,
+    acordes: [
+      [60, 64, 67],
+      [60, 64, 67],
+      [65, 69, 72],
+      [67, 71, 74],
+      [57, 60, 64],
+      [65, 69, 72],
+      [62, 65, 69],
+      [67, 71, 74]
+    ],
+    tocar(m, t, p, a, d) {
+      const mel = [0, 2, 1, 2, 0, 1, 2, 1, 0, 2, 1, 2, 1, 0, 2, 0]
+      if (p % 2 === 0 || p % 16 === 7) m.nota(t, a[mel[p]] + 12, d * 0.9, 'square', 0.022, 0.003, 3200)
+      if (p % 4 === 0) m.nota(t, a[0] - 24, d * 1.6, 'triangle', 0.08, 0.003)
+      if (p % 4 === 2) m.nota(t, a[0] - 12, d * 1.4, 'triangle', 0.06, 0.003)
+      if (p % 4 === 0) m.bumbo(t, 0.06)
+      if (p % 4 === 2) m.ruido(t, 0.04, 0.02, 7000)
+      if (p % 8 === 6) m.ruido(t, 0.08, 0.025, 3000, undefined, 'bandpass')
+    }
+  },
+  // fases de noite, caverna e castelo: mesma pegada, em tom menor
+  sbbNoite: {
+    bpm: 132,
+    acordes: [
+      [57, 60, 64],
+      [57, 60, 64],
+      [53, 57, 60],
+      [55, 59, 62],
+      [52, 55, 59],
+      [53, 57, 60],
+      [50, 53, 57],
+      [52, 56, 59]
+    ],
+    tocar(m, t, p, a, d) {
+      const mel = [0, 1, 2, 1, 0, 2, 1, 2]
+      if (p % 2 === 0) m.nota(t, a[mel[(p / 2) % 8]] + 12, d * 1.2, 'square', 0.018, 0.003, 2400)
+      if (p % 4 === 0) m.nota(t, a[0] - 24, d * 1.8, 'triangle', 0.08, 0.003)
+      if (p % 8 === 4) m.nota(t, a[2] - 12, d * 1.2, 'triangle', 0.05, 0.003)
+      if (p % 4 === 0) m.bumbo(t, 0.05)
+      if (p % 2 === 1) m.ruido(t, 0.03, 0.012, 9000)
+    }
+  },
+  // arena do chefe: rápido e pesado
+  chefe: {
+    bpm: 160,
+    acordes: [
+      [40, 52, 55],
+      [40, 52, 55],
+      [41, 53, 56],
+      [43, 55, 58]
+    ],
+    tocar(m, t, p, a, d) {
+      m.nota(t, a[0] + (p % 2 ? 12 : 0), d * 0.9, 'sawtooth', 0.03, 0.003, 1400)
+      if (p % 4 === 0) m.bumbo(t, 0.1)
+      if (p % 4 === 2) m.ruido(t, 0.06, 0.03, 2500, undefined, 'bandpass')
+      if (p % 8 === 0) m.nota(t, a[2] + 12, d * 6, 'square', 0.02, 0.01, 2200)
+      if (p % 16 === 12) m.nota(t, a[1] + 24, d * 3, 'square', 0.018, 0.005, 3000)
+    }
+  },
+  // mapa das fases: marchinha alegre
+  mapaSbb: {
+    bpm: 112,
+    acordes: [
+      [60, 64, 67],
+      [65, 69, 72],
+      [67, 71, 74],
+      [60, 64, 67]
+    ],
+    tocar(m, t, p, a, d) {
+      if (p % 2 === 0) m.nota(t, a[(p / 2) % 3] + 12, d * 1.4, 'triangle', 0.03, 0.004)
+      if (p % 4 === 0) m.nota(t, a[0] - 12, d * 2, 'sine', 0.07, 0.004)
+      if (p % 8 === 4) m.ruido(t, 0.05, 0.015, 6000)
+      if (p % 16 === 14) m.nota(t, a[2] + 24, d * 2, 'square', 0.012, 0.004, 3000)
     }
   },
   // batalha: ostinato tenso; a tensão (tempo acabando) acelera o pulso e acrescenta o tique-taque
@@ -271,6 +362,10 @@ export class Som {
     o.stop(t + dur + 0.02)
   }
 
+  private varreduraSfx(t: number, de: number, ate: number, dur: number, tipo: OscillatorType, vol: number) {
+    this.varredura(t, de, ate, dur, tipo, vol)
+  }
+
   sfx(e: Efeito) {
     const ctx = this.ctx
     if (!ctx || this.mudo) return
@@ -335,6 +430,55 @@ export class Som {
         break
       case 'tique':
         this.nota(t, 96, 0.03, 'square', 0.02, 0.001, 6000, s)
+        break
+      case 'pulo':
+        this.varreduraSfx(t, 260, 720, 0.16, 'square', 0.035)
+        break
+      case 'livro':
+        this.nota(t, 88, 0.05, 'square', 0.03, 0.002, 5000, s)
+        this.nota(t + 0.05, 95, 0.16, 'square', 0.03, 0.002, 5000, s)
+        break
+      case 'item':
+        ;[72, 76, 79, 84, 79, 84, 88].forEach((n, i) => this.nota(t + i * 0.055, n, 0.12, 'square', 0.03, 0.003, 4000, s))
+        break
+      case 'tiro':
+        this.ruido(t, 0.25, 0.35, 900, s, 'lowpass')
+        this.varreduraSfx(t, 1600, 120, 0.22, 'square', 0.06)
+        break
+      case 'dano':
+        this.varreduraSfx(t, 500, 90, 0.3, 'sawtooth', 0.05)
+        this.ruido(t, 0.15, 0.12, 1500, s, 'lowpass')
+        break
+      case 'bandeira':
+        this.varreduraSfx(t, 300, 1800, 0.9, 'square', 0.03)
+        ;[72, 76, 79, 84].forEach((n, i) => this.nota(t + 0.9 + i * 0.12, n, 0.3, 'square', 0.035, 0.003, 4000, s))
+        break
+      case 'mola':
+        this.varreduraSfx(t, 150, 900, 0.35, 'sine', 0.07)
+        break
+      case 'bloco':
+        this.bumbo(t, 0.25, s)
+        this.nota(t, 64, 0.08, 'square', 0.03, 0.002, 1500, s)
+        break
+      case 'cura':
+        ;[67, 72, 76, 79, 84].forEach((n, i) => this.nota(t + i * 0.07, n, 0.35, 'sine', 0.05, 0.01, undefined, s))
+        break
+      case 'fase':
+        ;[[67, 0], [72, 0.15], [76, 0.3], [79, 0.45], [84, 0.6], [79, 0.85], [84, 1]].forEach(([n, dt]) =>
+          this.nota(t + dt, n, dt === 1 ? 1.2 : 0.18, 'square', 0.04, 0.003, 4000, s)
+        )
+        ;[48, 55, 60].forEach((n) => this.nota(t + 1, n, 1.3, 'triangle', 0.06, 0.01, undefined, s))
+        break
+      case 'mira':
+        this.nota(t, 100, 0.05, 'sine', 0.03, 0.002, undefined, s)
+        break
+      case 'cano':
+        // descida em três tempos
+        ;[0, 0.09, 0.18].forEach((d, i) => this.varreduraSfx(t + d, 520 - i * 120, 160 - i * 30, 0.09, 'square', 0.035))
+        break
+      case 'alerta':
+        this.nota(t, 84, 0.07, 'square', 0.03, 0.002, 4000, s)
+        this.nota(t + 0.09, 91, 0.1, 'square', 0.03, 0.002, 4000, s)
         break
       case 'convite':
         this.nota(t, 88, 0.4, 'sine', 0.06, 0.005, undefined, s)

@@ -1,6 +1,6 @@
-// Menu do jogo em forma de caderno: perfil, ranking, resultados (as mesmas telas do site),
-// quem está online e os controles.
-import { useEffect, useRef } from 'react'
+// Menu do jogo em forma de caderno: perfil, itens, ranking, Super Banestes Bros, resultados
+// (as mesmas telas do site), quem está online e os controles.
+import { useEffect, useRef, useState } from 'react'
 import { motion, useIsPresent } from 'motion/react'
 import Ranking from '../pages/Ranking'
 import Resultados from '../pages/Resultados'
@@ -14,12 +14,16 @@ import { progressoNivel, nivelDe } from './nivel'
 import type { Presenca } from './rede'
 import type { Som } from './som'
 import { rostoDe } from '../lib/rostos'
+import { CARGOS } from '../lib/cargos'
+import { ITENS, qtdItem, type ItemId } from './sbb/itens'
 
-export type Aba = 'perfil' | 'ranking' | 'resultados' | 'online' | 'controles'
+export type Aba = 'perfil' | 'itens' | 'ranking' | 'sbb' | 'resultados' | 'online' | 'controles'
 
 const ABAS: { id: Aba; rotulo: string; cor: string }[] = [
   { id: 'perfil', rotulo: '👤 Perfil', cor: '#fde68a' },
+  { id: 'itens', rotulo: '🎒 Itens', cor: '#fecaca' },
   { id: 'ranking', rotulo: '🏆 Ranking', cor: '#bbf7d0' },
+  { id: 'sbb', rotulo: '🕹️ Super Banestes', cor: '#fed7aa' },
   { id: 'resultados', rotulo: '📊 Resultados', cor: '#bfdbfe' },
   { id: 'online', rotulo: '🟢 Online', cor: '#fbcfe8' },
   { id: 'controles', rotulo: '🎮 Controles', cor: '#ddd6fe' }
@@ -36,12 +40,41 @@ interface Props {
   nomesSalas: Record<string, string>
   entrada: Entrada
   som: Som
+  noSbb?: boolean // dentro do Super Banestes Bros (a cura só funciona lá)
+  aoCurar?(): boolean
   aoFechar(): void
   aoSair(): void
 }
 
-export default function MenuCaderno({ aba, setAba, perfis, posicao, online, nomesSalas, entrada, som, aoFechar, aoSair }: Props) {
-  const { profile, cargo, questions, progress } = useSession()
+// nome curto de cada matéria (de todos os perfis), para o ranking do Super Banestes Bros
+const CURTO: Record<string, string> = Object.fromEntries(Object.values(CARGOS).flatMap((c) => c.materias.map((m) => [m.id, m.curto])))
+const COR: Record<string, string> = Object.fromEntries(Object.values(CARGOS).flatMap((c) => c.materias.map((m) => [m.id, m.cor])))
+
+export default function MenuCaderno({ aba, setAba, perfis, posicao, online, nomesSalas, entrada, som, noSbb, aoCurar, aoFechar, aoSair }: Props) {
+  const { profile, cargo, questions, progress, atualizarJogo } = useSession()
+  const [selItem, setSelItem] = useState(0)
+  const [msgItem, setMsgItem] = useState<string | null>(null)
+  const usarItem = (id: ItemId) => {
+    const jj = profile?.jogo
+    if (id === 'arma') {
+      if (qtdItem(jj, 'arma') <= 0) return setMsgItem('Você não tem arma. Ela cai de alguns inimigos (20% de chance).')
+      const eq = !jj?.armaEquipada
+      atualizarJogo((x) => ({ ...x, armaEquipada: eq }))
+      som.sfx(eq ? 'carga' : 'selecao')
+      return setMsgItem(eq ? '🔫 Arma equipada! Na fase, aperte F (ou Y) para mirar e atirar.' : 'Arma guardada.')
+    }
+    if (id === 'cura') {
+      if (!noSbb) return setMsgItem('A cura só funciona dentro das fases do Super Banestes Bros.')
+      if (aoCurar?.()) setMsgItem('❤️ +40 de sangue!')
+      return
+    }
+    if (id === 'troca') return setMsgItem('A troca de questão é usada na batalha do Super Banestes Bros: botão ⏭️ Pular (ou Y).')
+    setMsgItem('A estrela é usada no sorteio da matéria das batalhas da Arena.')
+  }
+  const usarItemRef = useRef(usarItem)
+  usarItemRef.current = usarItem
+  const selItemRef = useRef(selItem)
+  selItemRef.current = selItem
   const pagina = useRef<HTMLDivElement>(null)
   const listaAbas = useRef<HTMLDivElement>(null)
   const trocar = (passo: number) => {
@@ -66,7 +99,11 @@ export default function MenuCaderno({ aba, setAba, perfis, posicao, online, nome
         if (b === 'esq' || b === 'dir') {
           setAba(ABAS[(i + (b === 'dir' ? 1 : ABAS.length - 1)) % ABAS.length].id)
           som.sfx('selecao')
-        } else if (b === 'cima' || b === 'baixo') pagina.current?.scrollBy({ top: b === 'baixo' ? 160 : -160, behavior: 'smooth' })
+        } else if (abaRef.current === 'itens' && (b === 'cima' || b === 'baixo')) {
+          setSelItem((x) => (x + (b === 'baixo' ? 1 : ITENS.length - 1)) % ITENS.length)
+          som.sfx('selecao')
+        } else if (abaRef.current === 'itens' && b === 'acao') usarItemRef.current(ITENS[selItemRef.current].id)
+        else if (b === 'cima' || b === 'baixo') pagina.current?.scrollBy({ top: b === 'baixo' ? 160 : -160, behavior: 'smooth' })
         else if (b === 'voltar' || b === 'menu') aoFechar()
         return true
       })
@@ -86,6 +123,12 @@ export default function MenuCaderno({ aba, setAba, perfis, posicao, online, nome
     .sort((a, b) => (b.jogo?.v ?? 0) - (a.jogo?.v ?? 0) || (a.jogo?.d ?? 0) - (b.jogo?.d ?? 0))
     .slice(0, 10)
   const rosto = rostoDe(profile.uid)
+  const topSbb = [...perfis]
+    .map((p) => (p.uid === profile.uid ? profile : p))
+    .filter((p) => (p.jogo?.sbb?.pontos ?? 0) > 0)
+    .sort((a, b) => (b.jogo?.sbb?.pontos ?? 0) - (a.jogo?.sbb?.pontos ?? 0))
+    .slice(0, 20)
+  if (!topSbb.some((p) => p.uid === profile.uid) && (profile.jogo?.sbb?.pontos ?? 0) > 0) topSbb.push(profile)
 
   return (
     <motion.div className="cd-fundo" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -225,6 +268,77 @@ export default function MenuCaderno({ aba, setAba, perfis, posicao, online, nome
             </>
           )}
 
+          {aba === 'itens' && (
+            <div className="cd-itens">
+              <h4 className="cd-titulo">🎒 Seus itens</h4>
+              <ul>
+                {ITENS.map((it, k) => {
+                  const n = qtdItem(profile.jogo, it.id)
+                  const equipada = it.id === 'arma' && !!profile.jogo?.armaEquipada && n > 0
+                  return (
+                    <li key={it.id} className={(k === selItem ? 'sel' : '') + (n ? '' : ' vazio')} style={{ ['--c' as string]: it.cor }} onMouseEnter={() => setSelItem(k)}>
+                      <span className="cd-item-icone">{it.icone}</span>
+                      <div>
+                        <b>
+                          {it.nome} <em>×{n}</em> {equipada && <span className="cd-equipada">EQUIPADA</span>}
+                        </b>
+                        <small>{it.desc}</small>
+                      </div>
+                      {(it.id === 'arma' || it.id === 'cura') && (
+                        <button className="btn sm" disabled={!n || (it.id === 'cura' && !noSbb)} onClick={() => usarItem(it.id)}>
+                          {it.id === 'arma' ? (equipada ? 'Guardar' : 'Equipar') : 'Usar'} <kbd>A</kbd>
+                        </button>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+              {msgItem && <p className="cd-item-msg">{msgItem}</p>}
+              <p className="cd-mao">
+                📚 Livros juntados no Super Banestes Bros: <b>{profile.jogo?.sbb?.livros ?? 0}/100</b>. A cada 100, você ganha um item surpresa.
+              </p>
+              <p className="cd-mao">Como conseguir: inimigos derrotados podem deixar cair ⭐ estrela (25%), ❤️ cura (30%) e 🔫 arma (20%); o chefe sempre deixa estrela e cura. Pular no topo da bandeira dá uma ⏭️ troca.</p>
+            </div>
+          )}
+
+          {aba === 'sbb' && (
+            <div className="cd-sbb">
+              <h4 className="cd-titulo">🕹️ Ranking do Super Banestes Bros</h4>
+              {topSbb.length === 0 ? (
+                <p className="cd-mao">Ninguém pontuou ainda. A porta do Super Banestes Bros fica no hall, embaixo à esquerda!</p>
+              ) : (
+                <ol>
+                  {topSbb.map((p, i) => {
+                    const mats = Object.entries(p.jogo?.sbb?.mats ?? {}).filter(([, m]) => m.fase > 0)
+                    return (
+                      <li key={p.uid} className={p.uid === profile.uid ? 'eu' : ''}>
+                        <span className="pos">{i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span>
+                        <div>
+                          <b>
+                            {p.nickname} <small>Nv {nivelDe(p.pontos)}</small>
+                          </b>
+                          <div className="cd-sbb-mats">
+                            {mats.length ? (
+                              mats.map(([id, m]) => (
+                                <span key={id} style={{ ['--c' as string]: COR[id] ?? '#94a3b8' }} title={`${CURTO[id] ?? id}: chegou à fase ${Math.min(10, m.fase + 1)}`}>
+                                  {CURTO[id] ?? id} {m.fase >= 10 ? '🏆 10/10' : `fase ${m.fase}/10`}
+                                </span>
+                              ))
+                            ) : (
+                              <span>começando</span>
+                            )}
+                          </div>
+                        </div>
+                        <strong>{(p.jogo?.sbb?.pontos ?? 0).toLocaleString('pt-BR')} pts</strong>
+                      </li>
+                    )
+                  })}
+                </ol>
+              )}
+              <p className="cd-mao">Os pontos somam o recorde de cada fase de cada matéria. “fase X/10” mostra quantas fases a pessoa já concluiu naquela matéria.</p>
+            </div>
+          )}
+
           {aba === 'resultados' && <Resultados />}
 
           {aba === 'online' && (
@@ -309,6 +423,30 @@ export default function MenuCaderno({ aba, setAba, perfis, posicao, online, nome
                     <td>Botão ☆ Salvar questão</td>
                   </tr>
                   <tr>
+                    <td>Super Banestes Bros: pular</td>
+                    <td>Espaço, Enter, Z ou ↑ (segure para ir mais alto)</td>
+                    <td>A / ✕</td>
+                    <td>Botão A (direita)</td>
+                  </tr>
+                  <tr>
+                    <td>Super Banestes Bros: mirar e atirar</td>
+                    <td>F para mirar, ↑ ↓ ajustam, F ou Enter atira</td>
+                    <td>Y / △, direcional, A</td>
+                    <td>Botão 🔫 (duas vezes)</td>
+                  </tr>
+                  <tr>
+                    <td>Super Banestes Bros: cura / pausa</td>
+                    <td>1 / Esc</td>
+                    <td>pelo caderno / B</td>
+                    <td>Botões ❤️ e ⏸</td>
+                  </tr>
+                  <tr>
+                    <td>Pular questão (item ⏭️ troca)</td>
+                    <td>F</td>
+                    <td>Y / △</td>
+                    <td>Botão ⏭️ Pular</td>
+                  </tr>
+                  <tr>
                     <td>Usar estrela (no sorteio da matéria)</td>
                     <td>F ou Enter</td>
                     <td>Y / △ ou A</td>
@@ -323,6 +461,7 @@ export default function MenuCaderno({ aba, setAba, perfis, posicao, online, nome
                 <li>Tempo para responder: 1min20 (Raciocínio Lógico e Matemática: 2 min). Contra usuários, depois de cada resposta vocês têm uns 40 s para ler a explicação; o tempo aparece na tela.</li>
                 <li>Bots com matéria no nome (ex.: Português, Banco de Dados) só perguntam dessa matéria. Bots “Misto”, de nome comum, sorteiam a matéria a cada rodada.</li>
                 <li>⭐ Estrela coringa: ganhe 1 a cada vitória contra outro usuário. No sorteio da matéria, use a estrela para escolher a matéria da rodada (só gasta se você escolher).</li>
+                <li>🕹️ Super Banestes Bros (porta do hall, embaixo à esquerda): escolha a matéria e passe pelas 10 fases. Encostou num inimigo, é batalha por sangue: cada acerto tira 25 do inimigo; cada erro tira o seu. Chegue ao chefe, derrote-o e pule na bandeira (no topo ganha uma ⏭️ troca). Cada fase concluída fica salva.</li>
                 <li>Toda resposta dada no jogo vai para os seus resultados e para o ranking, como nos testes do site.</li>
                 <li>Seu nível vem dos pontos do ranking: quanto mais acertos, maior o nível.</li>
                 <li>Você pode sair a qualquer momento pelo ✕ no canto da tela.</li>

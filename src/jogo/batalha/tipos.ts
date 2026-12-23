@@ -42,6 +42,11 @@ export interface EstadoBatalha {
   escolherAte?: number
   opcoesEstrela?: string[] // matérias que dá para escolher
   troca?: { lado: Lado; materia: string } // a matéria desta rodada foi trocada com estrela
+  // Super Banestes Bros: batalha por sangue (acertou, o inimigo perde; errou, você perde)
+  vida?: { eu: number; euMax: number; op: number; opMax: number; danoEu: number; danoOp: number }
+  pulos?: number // itens "troca de questão" disponíveis
+  pulou?: number // quantas vezes pulou nesta rodada (troca a chave da questão na tela)
+  chefe?: boolean
 }
 
 export interface ControleBatalha {
@@ -58,6 +63,7 @@ export interface ControleBatalha {
   usarEstrela(): void
   escolherMateria(curto: string | null): void // null = desistiu de trocar (a estrela não é gasta)
   estrelasUsadas(): number
+  pular?(): void // Super Banestes Bros: troca a questão sem penalidade (gasta o item)
 }
 
 export const PONTOS_PARA_VENCER = 2

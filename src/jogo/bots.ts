@@ -1,7 +1,8 @@
 // Bots da Arena e sorteio das questões das batalhas (sempre do banco de questões do site)
 import { materiaDaQuestao, pertence, type Cargo, type MateriaCargo } from '../lib/cargos'
 import { randomOrder, type Question } from '../lib/questions'
-import type { Visual } from './personagem'
+import type { Chapeu, Visual } from './personagem'
+import { sortearInimigo } from './sbb/monstros'
 
 /** Assunto de um bot temático: a primeira opção que existir no perfil do jogador vale */
 export interface TemaBot {
@@ -262,7 +263,79 @@ export function temaDoBot(b: BotDef, cargo: Cargo): { mc: MateriaCargo; areas?: 
   return null
 }
 
-export const botPorId = (id: string) => BOTS.find((b) => b.id === id)
+export const botPorId = (id: string) => BOTS.find((b) => b.id === id) ?? DINAMICOS.get(id)
+
+/* ------------------------------------------------------------------ */
+/* Bots gerados na hora (a Arena vai renovando quem está lá)           */
+/* ------------------------------------------------------------------ */
+const DINAMICOS = new Map<string, BotDef>()
+let seqBot = 0
+const um = <T,>(l: readonly T[]) => l[Math.floor(Math.random() * l.length)]
+
+const NOMES_M = ['Lucas', 'Rafael', 'Thiago', 'Bruno', 'Diego', 'Felipe', 'Gustavo', 'Henrique', 'Igor', 'João', 'Leonardo', 'Mateus', 'Otávio', 'Pedro', 'Renan', 'Samuel', 'Vinícius', 'Wagner', 'Caio', 'Davi', 'Enzo', 'Fábio', 'Hugo', 'Murilo']
+const NOMES_F = ['Ana', 'Beatriz', 'Camila', 'Daniela', 'Eduarda', 'Gabriela', 'Helena', 'Isabela', 'Larissa', 'Mariana', 'Natália', 'Olívia', 'Priscila', 'Renata', 'Sofia', 'Tatiana', 'Vitória', 'Yasmin', 'Aline', 'Bianca', 'Clara', 'Lívia', 'Manuela', 'Rebeca']
+const APELIDOS_M = ['o Concurseiro', 'o Madrugador', 'o do Resumo', 'o Calmo', 'o Veterano', 'o Novato', 'o Revisor', 'o Café Forte', 'o Simulador', 'o Persistente']
+const APELIDOS_F = ['a Concurseira', 'a Madrugadora', 'a do Resumo', 'a Calma', 'a Veterana', 'a Novata', 'a Revisora', 'a Café Forte', 'a Simuladora', 'a Persistente']
+const TITULOS_M = ['Prof.', 'Mestre', 'Dr.', 'Monitor', 'Seu']
+const TITULOS_F = ['Profa.', 'Mestra', 'Dra.', 'Monitora', 'Dona']
+const PELES = ['#f1c7a0', '#e0ac69', '#c68642', '#8d5524', '#ffdbac', '#a0673e']
+const CABELOS = ['#111827', '#1c1917', '#451a03', '#78350f', '#9ca3af', '#e5e7eb', '#b45309', '#7c2d12', '#581c87', '#0f766e']
+const CAMISAS = ['#ef4444', '#f97316', '#f59e0b', '#84cc16', '#10b981', '#14b8a6', '#0ea5e9', '#3b82f6', '#6366f1', '#8b5cf6', '#d946ef', '#ec4899', '#64748b']
+const CHAPEUS: Chapeu[] = [null, null, null, 'bone', 'oculos', 'boina', 'tiara', 'capacete', 'formatura']
+const FALAS_GENERICAS = [
+  'Cheguei agora na Arena. Quer testar a sorte?',
+  'A roleta escolhe a matéria, eu escolho vencer!',
+  'Fiz 40 questões hoje. Mais 3 com você?',
+  'Dizem que ninguém me vence no misto…',
+  'Bora? Quem perder revisa o edital inteiro!'
+]
+const FALAS_TEMA = [
+  'Só pergunto de {m}. Estudou?',
+  '{m} é a minha especialidade. Duvido você acertar 2!',
+  'Hoje o assunto é {m}, do começo ao fim.',
+  'Vim treinar {m}. Topa?',
+  'Me disseram que você manda bem em {m}… veremos!'
+]
+const FALAS_MONSTRO = ['Grrr… {m}!', 'Eu me alimento de erros de {m}!', 'Ninguém passa por mim sem saber {m}!', 'Blub blub… questões de {m}!']
+
+/** Cria um bot novo (pessoa com nome sorteado ou monstrinho), de matéria do perfil ou misto */
+export function gerarBot(cargo: Cargo): BotDef {
+  const id = `d${++seqBot}-${Math.random().toString(36).slice(2, 6)}`
+  const delta = Math.floor(Math.random() * 6) - 2
+  const nivel = (n: number) => Math.max(1, n + delta)
+  const mc = um(cargo.materias)
+  const tipo = Math.random()
+  let b: BotDef
+  if (tipo < 0.3) {
+    // monstrinho de matéria
+    const d = sortearInimigo()
+    b = {
+      id,
+      nome: d.nome,
+      visual: { inicial: d.nome[0], cor: d.visual.cor, bot: true, monstro: { ...d.visual, tam: 1.15 } },
+      nivel,
+      provocacoes: [um(FALAS_MONSTRO).replace('{m}', mc.curto)],
+      temas: [{ mat: mc.id }]
+    }
+  } else {
+    const fem = Math.random() < 0.5
+    const nome = um(fem ? NOMES_F : NOMES_M)
+    const tema = tipo < 0.72
+    const visual: Visual = {
+      inicial: nome[0],
+      cor: tema && Math.random() < 0.5 ? mc.cor : um(CAMISAS),
+      pele: um(PELES),
+      cabelo: um(CABELOS),
+      chapeu: um(CHAPEUS),
+      bot: true
+    }
+    b = tema
+      ? { id, nome: `${um(fem ? TITULOS_F : TITULOS_M)} ${nome}`, visual, nivel, provocacoes: [um(FALAS_TEMA).replace('{m}', mc.curto)], temas: [{ mat: mc.id }] }
+      : { id, nome: `${nome}, ${um(fem ? APELIDOS_F : APELIDOS_M)}`, visual, nivel, provocacoes: [um(FALAS_GENERICAS)] }
+  }
+  DINAMICOS.set(id, b)
+  return b
+}
 
 /* ------------------------------------------------------------------ */
 /* Questões                                                            */

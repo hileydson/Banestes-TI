@@ -223,6 +223,12 @@ export class ArenaFx {
       }, k * 260)
   }
 
+  /** Número de dano saltando de quem levou o golpe (batalha por sangue) */
+  dano(l: Lado, n: number) {
+    const p = this.pos(l)
+    this.texto(p.x, p.y - 80 * (this.escala() / 2.2), `−${n}`, '#f87171', 1.3)
+  }
+
   centralizar() {
     this.mirar(this.w / 2, this.h * 0.55, 1, 3)
   }

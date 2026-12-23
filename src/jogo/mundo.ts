@@ -856,7 +856,8 @@ export function criarHall(): Sala {
   const portas: Porta[] = [
     { x: 3, w: 2, lado: 'cima', para: 'biblioteca', rotulo: 'Biblioteca · Jogo do Estudo', icone: '📚', cor: '#a78bfa', chegada: { x: 0, y: 0 } },
     { x: 23, w: 2, lado: 'cima', para: 'arena', rotulo: 'Arena · Jogo das Questões', icone: '⚔️', cor: '#f97316', chegada: { x: 20, y: 24 } },
-    { x: 13, w: 2, lado: 'baixo', para: 'saida', rotulo: 'Sair do jogo', icone: '🚪', cor: '#94a3b8', chegada: { x: 0, y: 0 } }
+    { x: 13, w: 2, lado: 'baixo', para: 'saida', rotulo: 'Sair do jogo', icone: '🚪', cor: '#94a3b8', chegada: { x: 0, y: 0 } },
+    { x: 8, w: 2, lado: 'baixo', para: 'sbb', rotulo: 'Super Banestes Bros', icone: '🕹️', cor: '#ef4444', chegada: { x: 0, y: 0 } }
   ]
   const g = new Grade(w, h)
   g.paredes(topo, portas)
@@ -899,6 +900,7 @@ export function criarHall(): Sala {
         'Bem-vindo(a) à Agência Banestes do Conhecimento! Aqui cada resposta certa vale pontos de verdade no ranking.',
         'Pela porta da esquerda fica a Biblioteca: escolha uma matéria, estude com o mentor e enfrente o guardião dela.',
         'Pela porta da direita fica a Arena: batalhe com bots ou com quem estiver online. Chegue perto de alguém e aperte o botão de ação para desafiar.',
+        'E a porta piscando lá embaixo, à esquerda, é o Super Banestes Bros: escolha uma matéria e atravesse 10 fases pulando, fugindo dos monstros e enfrentando um chefe no fim de cada uma!',
         'Nas batalhas são 3 questões. Errou, a explicação aparece na hora. Tudo o que você responder aqui conta nos seus resultados!',
         'Aqui atrás de mim fica o pódio com os 3 primeiros do ranking. Dê a volta no balcão para ver o ranking completo; o caderno (botão de menu) tem os seus números. Bons estudos!'
       ]
@@ -1037,6 +1039,27 @@ export function criarHall(): Sala {
     },
     animar(ctx, t) {
       desenharPodio(ctx, t)
+      // porta do Super Banestes Bros: arco de luzes piscando
+      {
+        const px = 8 * T
+        const py = (h - 1) * T
+        const g = ctx.createRadialGradient(px + T, py, 4, px + T, py, 70)
+        g.addColorStop(0, `rgba(239,68,68,${0.35 + 0.2 * Math.sin(t * 4)})`)
+        g.addColorStop(1, 'rgba(239,68,68,0)')
+        ctx.fillStyle = g
+        ctx.fillRect(px - 50, py - 70, 2 * T + 100, 90)
+        const cores = ['#fde047', '#f472b6', '#34d399', '#60a5fa']
+        for (let k = 0; k < 9; k++) {
+          const x = px - 4 + (k * (2 * T + 8)) / 8
+          ctx.fillStyle = cores[(k + Math.floor(t * 6)) % cores.length]
+          ctx.beginPath()
+          ctx.arc(x, py - 2, 2.6, 0, Math.PI * 2)
+          ctx.fill()
+        }
+        ctx.font = '13px sans-serif'
+        ctx.textAlign = 'center'
+        ctx.fillText('⭐', px + T + Math.sin(t * 2) * 18, py - 44 + Math.cos(t * 3) * 4)
+      }
       // telas dos caixas piscando
       for (const i of [18, 19, 20]) {
         ctx.fillStyle = `rgba(94,234,212,${0.15 + 0.15 * Math.sin(t * 3 + i)})`

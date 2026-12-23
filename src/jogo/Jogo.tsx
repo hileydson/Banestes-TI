@@ -8,7 +8,7 @@ import { useSession } from '../lib/session'
 import { rostoDe } from '../lib/rostos'
 import { AREA_BY_ID } from '../lib/materias'
 import { getQuestion } from '../lib/questions'
-import { CARGOS, materiaDoCargo, type CargoId } from '../lib/cargos'
+import { CARGOS, materiaDoCargo, type CargoId, type MateriaCargo } from '../lib/cargos'
 import { blocos, loadEstudo, type Assunto } from '../lib/estudo'
 import { BlocoView } from '../components/BlocoEstudo'
 import { liberarPaisagem } from '../lib/lockScreen'
@@ -19,7 +19,7 @@ import { Cena, type Alvo } from './cena'
 import { criarMundo, definirPodio, nomeGuardiao, T, type NpcDef, type Porta, type Sala } from './mundo'
 import { corDoUid, nivelDe, posicaoNoRanking, progressoNivel, topoDoRanking } from './nivel'
 import { imagem, type Visual } from './personagem'
-import { botGenerico, botPorId, botsDoPerfil, paraBatalha, poolMateria, questaoDaMateria, questoesArena, questoesDoTema, sortear, temaDoBot } from './bots'
+import { botGenerico, botPorId, botsDoPerfil, gerarBot, type BotDef, paraBatalha, poolMateria, questaoDaMateria, questoesArena, questoesDoTema, sortear, temaDoBot } from './bots'
 import { abrirBanco, Rede, type Convite, type InfoJogador, type Presenca } from './rede'
 import { BatalhaBot } from './batalha/bot'
 import { BatalhaPvp } from './batalha/pvp'
@@ -27,6 +27,7 @@ import Batalha from './batalha/Batalha'
 import type { ControleBatalha, EstadoBatalha, Lutador } from './batalha/tipos'
 import MenuCaderno, { type Aba } from './MenuCaderno'
 import { Dialogo, Escolhas, Joystick, type Opcao } from './ui'
+import SuperBanestes, { FASES, progressoSbb, type ApiSbb } from './sbb/SuperBanestes'
 import './jogo.css'
 
 type Modal =
@@ -97,8 +98,10 @@ export default function Jogo() {
   const [mudo, setMudo] = useState(som.mudo)
   const [telaCheia, setTelaCheia] = useState(!!document.fullscreenElement)
   const [sairAberto, setSairAberto] = useState(false)
+  const [sbb, setSbb] = useState<MateriaCargo | null>(null) // Super Banestes Bros aberto (matéria escolhida)
+  const sbbApi = useRef<ApiSbb | null>(null)
   const ocupado = useRef(false)
-  ocupado.current = !!(modal || menu || batalha || sairAberto || transicao || entradaBatalha)
+  ocupado.current = !!(modal || menu || batalha || sairAberto || transicao || entradaBatalha || sbb)
   // Cada janela aberta ganha uma chave nova: se a mesma janela reabrir durante a animação de saída,
   // o React monta outra (a que estava saindo já soltou os controles e ficaria travada na tela).
   const modalSeq = useRef(0)
@@ -121,7 +124,7 @@ export default function Jogo() {
   const meuNick = profile ? (local ? `${profile.nickname} (${abaLocal})` : profile.nickname) : ''
   const meuVisual = useMemo(() => (user && profile ? visualDe(user.uid, profile.nickname) : { inicial: '?', cor: '#60a5fa' }), [user, profile])
   const posicao = profile && perfis.length ? posicaoNoRanking(profile, perfis) : null
-  const nomesSalas = useMemo(() => Object.fromEntries([...mundo.values()].map((s) => [s.id, s.nome])), [mundo])
+  const nomesSalas = useMemo(() => ({ ...Object.fromEntries([...mundo.values()].map((s) => [s.id, s.nome])), sbb: '🕹️ Super Banestes Bros' }), [mundo])
 
   const avisar = useCallback((s: string) => {
     setAviso(s)
@@ -210,30 +213,63 @@ export default function Jogo() {
       // bots da Arena em lugares livres
       const livres: { x: number; y: number }[] = []
       for (let j = 3; j < s.h - 3; j++) for (let i = 2; i < s.w - 2; i++) if (!s.solido[j * s.w + i] && !s.solido[j * s.w + i + 1]) livres.push({ x: (i + 0.5) * T, y: (j + 0.8) * T })
-      // 10 bots de matéria (o assunto aparece no nome) e 4 genéricos (qualquer matéria, com sorteio)
+      // a cada visita a turma muda: alguns bots fixos de matéria, 2 genéricos e vários gerados na hora
+      // (gente com nome sorteado ou monstrinhos). Depois de cada batalha, chegam outros (ver renovarArena)
       const embaralhar = <T,>(l: T[]) => [...l].sort(() => Math.random() - 0.5)
       const doPerfil = botsDoPerfil(cargo)
-      const escolhidos = [...embaralhar(doPerfil.filter((b) => !botGenerico(b))).slice(0, 10), ...embaralhar(doPerfil.filter(botGenerico)).slice(0, 4)]
-      return escolhidos.map((b) => {
-        const p = livres.splice(Math.floor(Math.random() * livres.length), 1)[0]
-        const tema = temaDoBot(b, cargo)
-        return {
-          id: 'bot-' + b.id,
-          nome: b.nome,
-          titulo: tema ? tema.rotulo : '🎲 Misto',
-          x: p.x,
-          y: p.y,
-          dir: 'baixo',
-          visual: b.visual,
-          acao: { tipo: 'bot', botId: b.id },
-          vagar: true,
-          nivel: b.nivel(meuNivel),
-          rotulo: 'Batalhar'
-        }
-      })
+      const escolhidos = [...embaralhar(doPerfil.filter((b) => !botGenerico(b))).slice(0, 6), ...embaralhar(doPerfil.filter(botGenerico)).slice(0, 2), ...Array.from({ length: 7 }, () => gerarBot(cargo))]
+      return escolhidos.map((b) => npcDoBot(b, livres.splice(Math.floor(Math.random() * livres.length), 1)[0]))
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [meuNivel, cargo]
   )
+  const npcDoBot = (b: BotDef, p: { x: number; y: number }): NpcDef => {
+    const tema = temaDoBot(b, cargo)
+    return {
+      id: 'bot-' + b.id,
+      nome: b.nome,
+      titulo: tema ? tema.rotulo : '🎲 Misto',
+      x: p.x,
+      y: p.y,
+      dir: 'baixo',
+      visual: b.visual,
+      acao: { tipo: 'bot', botId: b.id },
+      vagar: true,
+      nivel: b.nivel(meuNivel),
+      rotulo: 'Batalhar'
+    }
+  }
+  /** Depois de batalhar com um bot: ele vai embora e chegam outros (às vezes mais de um troca) */
+  const ultimoBot = useRef<string | null>(null)
+  const renovarArena = () => {
+    const c = cena.current
+    const s = salaRef.current
+    const id = ultimoBot.current
+    ultimoBot.current = null
+    if (!c || !id || s.id !== 'arena') return
+    const livres: { x: number; y: number }[] = []
+    for (let j = 3; j < s.h - 3; j++) for (let i = 2; i < s.w - 2; i++) if (!s.solido[j * s.w + i] && !s.solido[j * s.w + i + 1]) livres.push({ x: (i + 0.5) * T, y: (j + 0.8) * T })
+    const lugar = () => livres[Math.floor(Math.random() * livres.length)]
+    const trocar = (npcId: string) => {
+      const novo = Math.random() < 0.8 ? gerarBot(cargo) : (() => {
+        const atuais = new Set(c.idsNpcs())
+        const fixos = botsDoPerfil(cargo).filter((b) => !atuais.has('bot-' + b.id))
+        return fixos.length ? fixos[Math.floor(Math.random() * fixos.length)] : gerarBot(cargo)
+      })()
+      c.trocarNpc(npcId, npcDoBot(novo, lugar()))
+    }
+    window.setTimeout(() => {
+      trocar('bot-' + id)
+      som.sfx('porta')
+      // mais um ou dois da turma vão embora e chegam outros
+      const outros = c.idsNpcs().filter((n) => n.startsWith('bot-') && n !== 'bot-' + id)
+      const extra = 1 + Math.floor(Math.random() * 2)
+      for (let k = 0; k < extra && outros.length; k++) {
+        const n = outros.splice(Math.floor(Math.random() * outros.length), 1)[0]
+        window.setTimeout(() => trocar(n), 900 + k * 1100)
+      }
+    }, 700)
+  }
 
   const irPara = useCallback(
     (s: Sala, pos: { x: number; y: number }) => {
@@ -253,6 +289,11 @@ export default function Jogo() {
     (p: Porta) => {
       if (p.para === 'saida') {
         setSairAberto(true)
+        return
+      }
+      if (p.para === 'sbb') {
+        cena.current?.cancelarPorta()
+        escolherMundoRef.current()
         return
       }
       const destino = mundo.get(p.para)
@@ -296,7 +337,7 @@ export default function Jogo() {
     c.meuNivel = meuNivel
     c.meuNome = meuNick
     c.meuVisual = meuVisual
-    c.pausado = !!(modal || menu || batalha || sairAberto || entradaBatalha)
+    c.pausado = !!(modal || menu || batalha || sairAberto || entradaBatalha || sbb)
   })
 
   /* ---------------- tempo real ---------------- */
@@ -414,17 +455,21 @@ export default function Jogo() {
   const batalhaRef = useRef(batalha)
   batalhaRef.current = batalha
 
+  const renovarRef = useRef(() => {})
   const fecharBatalha = useCallback(() => {
     batalhaRef.current?.controle.destruir()
     setBatalha(null)
     setVoltaDaBatalha((n) => n + 1)
     rede.current?.emBatalha(false)
     som.tocar(salaRef.current.musica)
+    renovarRef.current()
   }, [som])
 
+  renovarRef.current = renovarArena
   const batalharBot = (botId: string) => {
     const b = botPorId(botId)
     if (!b) return
+    ultimoBot.current = botId
     const acertadas = new Set(sessaoRef.current.progress.correct)
     const tema = temaDoBot(b, cargo)
     if (tema) {
@@ -542,6 +587,55 @@ export default function Jogo() {
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modal])
+
+  /* ---------------- Super Banestes Bros ---------------- */
+  const entrarSbb = (mc: MateriaCargo) => {
+    setModal(null)
+    som.sfx('porta')
+    setTransicao(true)
+    window.setTimeout(() => {
+      setSbb(mc)
+      const c = cena.current
+      rede.current?.trocarSala('sbb', c?.eu.x ?? 0, c?.eu.y ?? 0)
+      window.setTimeout(() => setTransicao(false), 120)
+    }, 380)
+  }
+  const sairSbb = useCallback(() => {
+    som.sfx('porta')
+    setTransicao(true)
+    window.setTimeout(() => {
+      setSbb(null)
+      setMenu(null)
+      const c = cena.current
+      som.tocar(salaRef.current.musica)
+      rede.current?.trocarSala(salaRef.current.id, c?.eu.x ?? 0, c?.eu.y ?? 0)
+      window.setTimeout(() => setTransicao(false), 120)
+    }, 380)
+  }, [som])
+  const escolherMundo = () => {
+    const jj = sessaoRef.current.profile?.jogo
+    setModal({
+      tipo: 'escolha',
+      titulo: '🕹️ Super Banestes Bros',
+      texto: 'Escolha a matéria do seu mundo: 10 fases de plataforma com inimigos dessa matéria (e alguns mistos) e um chefe no fim de cada fase. Encostou num inimigo, é batalha!',
+      opcoes: [
+        ...cargo.materias.map((mc) => {
+          const p = progressoSbb(jj, mc.id)
+          const pts = p.melhores.reduce((a, b) => a + (b || 0), 0)
+          return {
+            rotulo: `${p.fase >= FASES ? '🏆' : '🌍'} ${mc.nome}`,
+            sub: `${p.fase}/${FASES} fases${pts ? ` · ${pts.toLocaleString('pt-BR')} pts` : ''}`,
+            cor: mc.cor,
+            feito: p.fase >= FASES,
+            acao: () => entrarSbb(mc)
+          }
+        }),
+        { rotulo: 'Agora não', acao: () => setModal(null) }
+      ]
+    })
+  }
+  const escolherMundoRef = useRef(escolherMundo)
+  escolherMundoRef.current = escolherMundo
 
   /* ---------------- interações no mapa ---------------- */
   const interagir = (a: Alvo) => {
@@ -839,7 +933,7 @@ export default function Jogo() {
         )}
       </AnimatePresence>
 
-      {TOQUE && !batalha && !menu && (
+      {TOQUE && !batalha && !menu && !sbb && (
         <>
           <Joystick entrada={entrada} />
           <div className="jg-acoes-toque">
@@ -995,6 +1089,8 @@ export default function Jogo() {
             nomesSalas={nomesSalas}
             entrada={entrada}
             som={som}
+            noSbb={!!sbb}
+            aoCurar={() => sbbApi.current?.curar() ?? false}
             aoFechar={() => setMenu(null)}
             aoSair={() => {
               setMenu(null)
@@ -1003,6 +1099,20 @@ export default function Jogo() {
           />
         )}
       </AnimatePresence>
+
+      {sbb && (
+        <SuperBanestes
+          key={'sbb-' + sbb.id}
+          mc={sbb}
+          entrada={entrada}
+          som={som}
+          eu={eu}
+          bloqueado={!!(modal || menu || sairAberto || transicao)}
+          abrirMenu={(a) => setMenu(a)}
+          aoSair={sairSbb}
+          api={sbbApi}
+        />
+      )}
 
       {batalha && <Batalha key="batalha" controle={batalha.controle} entrada={entrada} som={som} aoTerminar={aoTerminar} aoFechar={fecharBatalha} />}
 

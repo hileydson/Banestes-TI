@@ -1,5 +1,6 @@
 // Personagens desenhados por código (sem imagens para baixar): corpo pequeno e cabeça grande
 // no estilo chibi. Quem tem foto (src/assets/rostos) aparece com o próprio rosto no lugar da cabeça.
+import { desenharMonstro, type MonstroVisual } from './sbb/monstros'
 
 export type Direcao = 'baixo' | 'cima' | 'esq' | 'dir'
 export type Chapeu = 'formatura' | 'bone' | 'coroa' | 'oculos' | 'boina' | 'tiara' | 'capacete' | null
@@ -14,6 +15,7 @@ export interface Visual {
   calca?: string
   bot?: boolean // rosto desenhado (personagens do jogo)
   livro?: boolean // segura um livro (mentores e guardiões)
+  monstro?: MonstroVisual // desenhado como monstro (sem corpo de gente), ver sbb/monstros.ts
 }
 
 export interface Pose {
@@ -42,6 +44,7 @@ export function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 
 /** Desenha o personagem com os pés em (x, y). Escala 1 ≈ 46 px de altura. */
 export function desenharPersonagem(ctx: CanvasRenderingContext2D, x: number, y: number, v: Visual, p: Pose, escala = 1) {
+  if (v.monstro) return desenharMonstro(ctx, x, y, v.monstro, p, escala)
   ctx.save()
   ctx.translate(x, y)
   ctx.scale(escala, escala)
@@ -347,7 +350,11 @@ export function retrato(v: Visual): string {
     const esc = 3
     ctx.fillStyle = sombra(v.cor, 0.45)
     ctx.fillRect(0, 0, 120, 120)
-    desenharPersonagem(ctx, 60, 68 + 38 * esc, v, { dir: 'baixo', passo: 0, mov: false, t: 0 }, esc)
+    if (v.monstro) {
+      // monstro inteiro no quadro (não só a cabeça)
+      const e = 2.3 / (v.monstro.tam ?? 1)
+      desenharMonstro(ctx, 60, 60 + 21 * 2.3, v.monstro, { dir: 'dir', passo: 0, mov: false, t: 0 }, e)
+    } else desenharPersonagem(ctx, 60, 68 + 38 * esc, v, { dir: 'baixo', passo: 0, mov: false, t: 0 }, esc)
     url = c.toDataURL()
     retratos.set(chave, url)
   }

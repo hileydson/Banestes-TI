@@ -30,6 +30,20 @@ function Retrato({ l, lado, grande }: { l: Lutador; lado: Lado; grande?: boolean
   )
 }
 
+/** Barra de sangue (Super Banestes Bros): o pedaço perdido some devagar, em amarelo */
+function BarraVida({ v, max, op }: { v: number; max: number; op?: boolean }) {
+  const pct = Math.max(0, Math.min(1, v / max)) * 100
+  return (
+    <div className={'bt-vida' + (op ? ' op' : '') + (pct <= 30 ? ' baixa' : '')}>
+      <motion.i className="rastro" initial={false} animate={{ width: `${pct}%` }} transition={{ delay: 0.35, duration: 0.6 }} />
+      <motion.i className="cheia" initial={false} animate={{ width: `${pct}%` }} transition={{ type: 'spring', stiffness: 200, damping: 22 }} />
+      <span>
+        ❤️ {v}/{max}
+      </span>
+    </div>
+  )
+}
+
 /* ------------------------------------------------------------------ */
 /* Sorteio da matéria: máquina com luzes, fita girando e carimbo       */
 /* ------------------------------------------------------------------ */
@@ -118,7 +132,7 @@ function Sorteio({ nomes, final, cor, fx, som, troca }: { nomes: string[]; final
 /* ------------------------------------------------------------------ */
 /* Matéria definida (bot temático e guardião): sem sorteio, direto no meio */
 /* ------------------------------------------------------------------ */
-function MateriaFixa({ nome, cor, op, fx, som }: { nome: string; cor: string; op: string; fx: MutableRefObject<ArenaFx | null>; som: Som }) {
+function MateriaFixa({ nome, cor, op, fx, som, rotulo }: { nome: string; cor: string; op: string; fx: MutableRefObject<ArenaFx | null>; som: Som; rotulo?: string }) {
   useEffect(() => {
     som.sfx('whoosh')
     const id = window.setTimeout(() => {
@@ -139,7 +153,7 @@ function MateriaFixa({ nome, cor, op, fx, som }: { nome: string; cor: string; op
     >
       <div className="bt-sorteio-raios parou" />
       <div className="bt-fixa-cartao">
-        <small>📚 {op} só pergunta de</small>
+        <small>{rotulo ?? `📚 ${op} só pergunta de`}</small>
         <motion.b initial={{ scale: 3, rotate: -18, opacity: 0 }} animate={{ scale: 1, rotate: -4, opacity: 1 }} transition={{ delay: 0.35, type: 'spring', stiffness: 320, damping: 13 }}>
           {nome}
         </motion.b>
@@ -175,6 +189,13 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
   const { eu, op } = controle
   const q = e.q ? getQuestion(e.q.id) : undefined
   const pvp = controle.modo === 'pvp'
+  const sbb = !!e.vida // Super Banestes Bros: batalha por sangue
+  // o sangue só cai quando o golpe acerta: até o impacto, as barras mostram o valor de antes da resposta
+  const [impactoRodada, setImpactoRodada] = useState(-1)
+  const vidaAntes = useRef(e.vida)
+  const segurandoVida = !!e.vida && e.fase === 'resultado' && !!e.resposta?.ponto && impactoRodada !== e.rodada
+  const vida = segurandoVida ? vidaAntes.current ?? e.vida : e.vida
+  if (!segurandoVida) vidaAntes.current = e.vida
   const depois = useCallback((ms: number, fn: () => void) => void timersRef.current.push(window.setTimeout(fn, ms)), [])
 
   useEffect(() => controle.assinar(setE), [controle])
@@ -240,7 +261,7 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
       setMarcada(null)
       fx.current?.centralizar()
     }
-  }, [e.fase, e.rodada])
+  }, [e.fase, e.rodada, e.pulou])
 
   // resultado da rodada: corte com o rosto, depois o golpe completo e então a explicação
   useEffect(() => {
@@ -248,6 +269,7 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
     ultimaRodadaVista.current = e.rodada
     setExplicar(false)
     const r = e.resposta
+    const rodada = e.rodada
     const nomeQuem = r.quem === 'eu' ? 'Você' : r.quem === 'op' ? op.nome : ''
     som.sfx(r.ponto === 'eu' ? 'acerto' : r.ponto === 'op' ? 'whoosh' : 'erro')
     depois(1150, () => {
@@ -257,6 +279,11 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
         fx.current?.atacar(r.ponto, !!r.ok, {
           aoDisparar: () => som.sfx('whoosh'),
           aoImpacto: () => {
+            setImpactoRodada(rodada)
+            if (vidaAntes.current && e.vida) {
+              const alvo = r.ponto === 'eu' ? 'op' : 'eu'
+              fx.current?.dano(alvo, r.ponto === 'eu' ? e.vida.danoEu : e.vida.danoOp)
+            }
             som.sfx('impacto')
             if (r.ponto === 'op') depois(160, () => som.sfx('erro'))
             setTremendo(true)
@@ -264,7 +291,11 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
           },
           aoFim: () => setExplicar(true)
         })
-        depois(7000, () => setExplicar(true)) // garantia, se a aba ficou em segundo plano
+        depois(7000, () => {
+          // garantia, se a aba ficou em segundo plano
+          setImpactoRodada(rodada)
+          setExplicar(true)
+        })
       } else {
         fx.current?.atordoar()
         depois(1600, () => setExplicar(true))
@@ -274,8 +305,19 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
     setCorte({
       lado: r.ponto,
       texto: r.quem === null ? 'TEMPO ESGOTADO!' : r.ok ? `${quem} ACERTOU!` : `${quem} ERROU!`,
-      sub: r.ponto === null ? (pvp ? 'Ninguém pontua. Vem outra!' : 'Ponto do adversário.') : r.ponto === 'eu' ? '+1 para você' : `+1 para ${op.nome}`
+      sub: e.vida
+        ? r.ponto === 'eu'
+          ? `−${e.vida.danoEu} de sangue em ${op.nome}`
+          : `Você levou o golpe: −${e.vida.danoOp} de sangue`
+        : r.ponto === null
+          ? pvp
+            ? 'Ninguém pontua. Vem outra!'
+            : 'Ponto do adversário.'
+          : r.ponto === 'eu'
+            ? '+1 para você'
+            : `+1 para ${op.nome}`
     })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [e.fase, e.rodada, e.resposta, op.nome, pvp, som, depois])
   // os tempos da animação só são cancelados quando a batalha fecha (o estado muda várias vezes no meio)
   useEffect(() => () => timersRef.current.forEach(clearTimeout), [])
@@ -346,6 +388,12 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
   // controles (teclado/controle): esta camada fica por cima do mapa
   const estadoRef = useRef({ e, sel, explicar, confirmarSaida, marcada, selEstrela })
   estadoRef.current = { e, sel, explicar, confirmarSaida, marcada, selEstrela }
+  const pular = useCallback(() => {
+    const st = estadoRef.current
+    if (st.e.fase !== 'pergunta' || (st.e.pulos ?? 0) <= 0 || st.marcada !== null || !controle.pular) return
+    som.sfx('whoosh')
+    controle.pular()
+  }, [controle, som])
   const usarEstrela = useCallback(() => {
     const st = estadoRef.current.e
     if (st.fase !== 'roleta' || !st.estrelaAte || Date.now() > st.estrelaAte || (st.estrelas?.eu ?? 0) <= 0 || st.escolhendo) return
@@ -399,6 +447,7 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
             setSel((s) => (s + 1) % 5)
             som.sfx('selecao')
           } else if (b === 'acao') responder(sel)
+          else if (b === 'salvar') pular()
           else if (b.startsWith('n')) responder(Number(b.slice(1)) - 1)
         } else if (e.fase === 'resultado' && explicar) {
           if (b === 'acao') controle.continuar()
@@ -408,7 +457,7 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
         else if (e.fase === 'fim' && b === 'acao') fechar()
         return true
       }),
-    [entrada, controle, fechar, som, responder, salvarQuestao, usarEstrela]
+    [entrada, controle, fechar, som, responder, salvarQuestao, usarEstrela, pular]
   )
 
   const pips = (n: number, cor: string) => (
@@ -433,20 +482,24 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
           <div>
             <b>{eu.nome}</b>
             <small>Nv {eu.nivel}</small>
-            {pips(e.placar[0], eu.visual.cor)}
+            {vida ? <BarraVida v={vida.eu} max={vida.euMax} /> : pips(e.placar[0], eu.visual.cor)}
           </div>
         </div>
         <div className="bt-centro">
           <span className="bt-rodada">{e.fase === 'fim' ? 'FIM' : `RODADA ${e.rodada + 1}`}</span>
-          <motion.span key={e.placar.join('-')} className="bt-placar" initial={{ scale: 1.8 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 12 }}>
-            {e.placar[0]} <i>×</i> {e.placar[1]}
-          </motion.span>
+          {sbb ? (
+            <span className="bt-placar bt-placar-sbb">{e.chefe ? '👑 CHEFE' : '⚔️'}</span>
+          ) : (
+            <motion.span key={e.placar.join('-')} className="bt-placar" initial={{ scale: 1.8 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 12 }}>
+              {e.placar[0]} <i>×</i> {e.placar[1]}
+            </motion.span>
+          )}
         </div>
         <div className="bt-lado op">
           <div>
             <b>{op.nome}</b>
             <small>{op.titulo ? `${op.titulo} · ` : ''}Nv {op.nivel}</small>
-            {pips(e.placar[1], op.visual.cor)}
+            {vida ? <BarraVida v={vida.op} max={vida.opMax} op /> : pips(e.placar[1], op.visual.cor)}
           </div>
           <Retrato l={op} lado="op" />
         </div>
@@ -478,12 +531,16 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
               <Retrato l={op} lado="op" grande />
             </motion.div>
             <motion.p className="bt-vs-regra" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }}>
-              {pvp ? 'Quem responder primeiro vale! Acertou: ponto seu. Errou: ponto do outro.' : 'Acerte 2 para vencer. Errou 2, perdeu!'}
+              {sbb
+                ? `Acertou: o golpe tira ${e.vida!.danoEu} de sangue. Errou: você perde ${e.vida!.danoOp}. Zere o sangue de ${op.nome}!`
+                : pvp
+                  ? 'Quem responder primeiro vale! Acertou: ponto seu. Errou: ponto do outro.'
+                  : 'Acerte 2 para vencer. Errou 2, perdeu!'}
             </motion.p>
           </motion.div>
         )}
 
-        {e.fase === 'roleta' && e.q && e.fixa && <MateriaFixa key={'fixa' + e.rodada} nome={e.q.materia} cor={e.q.cor} op={op.nome} fx={fx} som={som} />}
+        {e.fase === 'roleta' && e.q && e.fixa && <MateriaFixa key={'fixa' + e.rodada} nome={e.q.materia} cor={e.q.cor} op={op.nome} fx={fx} som={som} rotulo={sbb ? `📚 Questão ${e.rodada + 1} · ${op.nome} pergunta de` : undefined} />}
         {e.fase === 'roleta' && e.q && !e.fixa && (
           <Sorteio
             key={'sorteio' + e.rodada + (e.troca?.materia ?? '')}
@@ -562,7 +619,7 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
         )}
 
         {e.fase === 'pergunta' && q && e.q && (
-          <motion.div key={'q' + e.rodada} className="bt-q2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.25 } }}>
+          <motion.div key={'q' + e.rodada + '-' + (e.pulou ?? 0)} className="bt-q2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.25 } }}>
             <motion.div
               className="bt-quadro"
               initial={{ y: -260, rotateX: 50, opacity: 0 }}
@@ -575,6 +632,11 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
                   {e.q.materia}
                 </span>
                 {pvp && <span className="bt-dica">⚡ Quem responder primeiro vale!</span>}
+                {sbb && (e.pulos ?? 0) > 0 && (
+                  <motion.button className="bt-pular" onClick={pular} disabled={marcada !== null} whileTap={{ scale: 0.92 }} title="Troca de questão: pula sem penalidade">
+                    ⏭️ Pular <b>×{e.pulos}</b> <kbd>Y</kbd>
+                  </motion.button>
+                )}
                 <span className={'bt-relogio' + (segs <= 10 ? ' urgente' : '')} style={{ ['--p' as string]: pctTempo }}>
                   <b>{segs}</b>
                 </span>
@@ -709,13 +771,19 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
               animate={{ scale: 1, opacity: 1, rotate: -3 }}
               transition={{ type: 'spring', stiffness: 180, damping: 12 }}
             >
-              {e.vencedor === 'eu' ? 'VITÓRIA!' : e.vencedor === 'op' ? 'DERROTA' : 'EMPATE'}
+              {sbb ? (e.vencedor === 'eu' ? (e.chefe ? 'CHEFE DERROTADO!' : 'NOCAUTE!') : e.motivo === 'desistencia' ? 'FUGIU!' : 'SEM SANGUE!') : e.vencedor === 'eu' ? 'VITÓRIA!' : e.vencedor === 'op' ? 'DERROTA' : 'EMPATE'}
             </motion.h1>
             <p className="bt-fim-placar">
-              {e.placar[0]} × {e.placar[1]}
+              {sbb ? `${e.placar[0]} acerto${e.placar[0] === 1 ? '' : 's'} · ${e.placar[1]} erro${e.placar[1] === 1 ? '' : 's'}` : `${e.placar[0]} × ${e.placar[1]}`}
             </p>
             <p className="bt-fim-motivo">
-              {e.motivo === 'wo'
+              {sbb
+                ? e.vencedor === 'eu'
+                  ? `${op.nome} caiu! Pegue o que ele deixar cair no chão.`
+                  : e.motivo === 'desistencia'
+                    ? `Você fugiu e levou um golpe. ${op.nome} ficou tonto por uns segundos: aproveite!`
+                    : 'Seu sangue acabou. Leia as explicações e tente a fase de novo!'
+                : e.motivo === 'wo'
                 ? `${op.nome} saiu da batalha. Vitória por W.O.!`
                 : e.motivo === 'desistencia'
                   ? e.vencedor === 'eu'
@@ -729,7 +797,7 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
             </p>
             <p className="bt-fim-resumo">{resumo ?? 'Registrando no seu ranking…'}</p>
             <button className="btn primary" onClick={fechar}>
-              Voltar ao mapa <kbd>A</kbd>
+              {sbb ? 'Voltar à fase' : 'Voltar ao mapa'} <kbd>A</kbd>
             </button>
           </motion.div>
         )}
@@ -762,8 +830,14 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
         {confirmarSaida && (
           <motion.div className="jg-modal-fundo" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="jg-modal">
-              <h3>Sair da batalha?</h3>
-              <p>{pvp ? `Conta como derrota e ${op.nome} vence por desistência.` : 'Conta como derrota. As questões já respondidas ficam registradas.'}</p>
+              <h3>{sbb ? 'Fugir da batalha?' : 'Sair da batalha?'}</h3>
+              <p>
+                {sbb
+                  ? `Você leva um golpe (−${e.vida!.danoOp} de sangue) e foge. As questões já respondidas ficam registradas.`
+                  : pvp
+                    ? `Conta como derrota e ${op.nome} vence por desistência.`
+                    : 'Conta como derrota. As questões já respondidas ficam registradas.'}
+              </p>
               <div className="jg-modal-acoes">
                 <button className="btn" onClick={() => setConfirmarSaida(false)}>
                   Continuar lutando <kbd>B</kbd>
@@ -805,7 +879,7 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
             <Retrato l={eu} lado="eu" grande />
             <div>
               <b>{e.vencedor === 'eu' ? 'Vitória registrada!' : e.vencedor === 'op' ? 'Bora revisar!' : 'Fim de batalha'}</b>
-              <small>Voltando ao mapa…</small>
+              <small>{sbb ? 'Voltando à fase…' : 'Voltando ao mapa…'}</small>
             </div>
           </motion.div>
         </div>

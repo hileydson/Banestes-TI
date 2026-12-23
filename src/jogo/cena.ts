@@ -42,6 +42,7 @@ interface Poeira {
   x: number
   y: number
   vida: number
+  tam?: number // fumaça maior (NPC sumindo/aparecendo)
 }
 
 const VEL = 125 // px/s
@@ -122,6 +123,34 @@ export class Cena {
     this.aoMover?.(this.eu.x, this.eu.y, this.eu.dir, false)
   }
 
+  /** Ids dos NPCs da sala (ex.: bots da Arena) */
+  idsNpcs(): string[] {
+    return this.npcs.map((n) => n.id)
+  }
+
+  /** Troca um NPC por outro: o antigo some numa nuvem de fumaça e o novo surge (em outro lugar, se der) */
+  trocarNpc(id: string, novo: NpcDef | null) {
+    const i = this.npcs.findIndex((n) => n.id === id)
+    if (i < 0) return
+    const fumaca = (x: number, y: number) => {
+      for (let k = 0; k < 12; k++) this.poeira.push({ x: x + (Math.random() - 0.5) * 22, y: y - Math.random() * 22, vida: 1, tam: 2 + Math.random() * 1.5 })
+    }
+    const v = this.npcs[i]
+    fumaca(v.x, v.y)
+    if (!novo) {
+      this.npcs.splice(i, 1)
+      return
+    }
+    // não surge colado no jogador
+    if (Math.hypot(novo.x - this.eu.x, novo.y - this.eu.y) < 2 * T) novo = { ...novo, x: v.x, y: v.y }
+    this.npcs[i] = { ...novo, passo: 0, mov: false, alvoX: novo.x, alvoY: novo.y, espera: 1 + Math.random() * 2 }
+    fumaca(novo.x, novo.y)
+    if (this.alvo?.chave === 'npc:' + id) {
+      this.alvo = null
+      this.aoAlvo?.(null)
+    }
+  }
+
   /** Mostra outro jogador (ou atualiza a posição alvo, com movimento suave) */
   atualizarOutro(o: Omit<Outro, 'x' | 'y' | 'passo'> & { x: number; y: number }) {
     const atual = this.outros.get(o.uid)
@@ -178,7 +207,7 @@ export class Cena {
       this.aoMover?.(e.x, e.y, e.dir, mov)
     }
 
-    for (const p of this.poeira) p.vida -= dt * 2
+    for (const p of this.poeira) p.vida -= dt * (p.tam ? 1.2 : 2)
     this.poeira = this.poeira.filter((p) => p.vida > 0)
 
     // bots vagando
@@ -308,7 +337,7 @@ export class Cena {
     for (const p of this.poeira) {
       ctx.fillStyle = `rgba(200,200,210,${p.vida * 0.4})`
       ctx.beginPath()
-      ctx.arc(p.x, p.y - (1 - p.vida) * 6, 2 + (1 - p.vida) * 3, 0, Math.PI * 2)
+      ctx.arc(p.x, p.y - (1 - p.vida) * (p.tam ? 18 : 6), (2 + (1 - p.vida) * 3) * (p.tam ?? 1), 0, Math.PI * 2)
       ctx.fill()
     }
 

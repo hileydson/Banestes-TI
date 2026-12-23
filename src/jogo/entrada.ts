@@ -52,6 +52,7 @@ export class Entrada {
   private stickAntes = { x: 0, y: 0 }
   private raf = 0
   toque = { x: 0, y: 0 }
+  seguraToque = new Set<Botao>() // botões da tela que estão apertados (pulo do Super Banestes Bros)
   controleConectado = false
   aoMudarControle?: (conectado: boolean) => void
 
@@ -78,6 +79,7 @@ export class Entrada {
     window.removeEventListener('blur', this.limpar)
     cancelAnimationFrame(this.raf)
     this.teclas.clear()
+    this.seguraToque.clear()
     this.toque = { x: 0, y: 0 }
   }
 
@@ -119,6 +121,14 @@ export class Entrada {
     y += this.toque.y
     const n = Math.hypot(x, y)
     return n > 1 ? { x: x / n, y: y / n } : { x, y }
+  }
+
+  /** O botão está apertado agora? (teclado, controle ou tela) — para pulo mais alto segurando */
+  segurando(b: Botao): boolean {
+    if (this.seguraToque.has(b)) return true
+    for (const [k, v] of Object.entries(TECLAS)) if (v === b && this.teclas.has(k)) return true
+    for (const gp of this.controles()) for (const [i, v] of PAD) if (v === b && gp.buttons[i]?.pressed) return true
+    return false
   }
 
   private down = (e: KeyboardEvent) => {

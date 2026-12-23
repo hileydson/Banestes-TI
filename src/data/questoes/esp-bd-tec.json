@@ -18718,5 +18718,3665 @@
    "FCC",
    "TJ AP 2014"
   ]
+ },
+ {
+  "id": "TEC-BD-289377",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – DROP VIEW RESTRICT",
+  "q": "No PostgreSQL 9.0, o comando para remover uma view chamada vendas de forma a recusar a remoção da mesma se existirem objetos que dependem dela é",
+  "o": [
+   "DROP VIEW vendas CONSTRAINT NO-REMOVE;",
+   "DROP VIEW vendas RESTRICT;",
+   "TRUNCATE VIEW vendas CONSTRAINT NO ACTION;",
+   "DELETE VIEW vendas CONSTRAINT NO REMOVE;",
+   "DROP VIEW vendas CASCADE;"
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** No PostgreSQL, DROP VIEW … RESTRICT (o padrão) recusa a remoção se houver dependentes. CASCADE remove também os dependentes.\n**Por que esta é a resposta:** DROP VIEW vendas RESTRICT.\n**Dica de prova:** RESTRICT recusa; CASCADE propaga.",
+  "x": [
+   "Errada: sintaxe inexistente.",
+   "Correta: RESTRICT.",
+   "Errada: TRUNCATE não se aplica a view.",
+   "Errada: DELETE VIEW não existe.",
+   "Errada: CASCADE remove os dependentes."
+  ],
+  "r": "MPE PB · 2015",
+  "rc": "Analista Ministerial (MPE PB)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "MPE PB 2015"
+  ]
+ },
+ {
+  "id": "TEC-BD-323686",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – pg_dump",
+  "q": "Um Analista deseja fazer uma cópia de segurança consistente de um banco de dados PostgreSQL, mesmo que ele esteja sendo utilizado por outros usuários, gerando um arquivo texto contendo comandos SQL. Estes comandos, ao serem processados pelo servidor, recriam o banco de dados no mesmo estado em que este se encontrava quando o arquivo foi gerado. O Analista deve usar o utilitário",
+  "o": [
+   "pg_dump.",
+   "psql.",
+   "pgbackup.",
+   "gunzip.",
+   "sql_backup."
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** O pg_dump gera um backup lógico consistente (um instantâneo), mesmo com o banco em uso, como arquivo de comandos SQL.\n**Por que esta é a resposta:** pg_dump.\n**Dica de prova:** pg_dump = backup lógico; psql = cliente.",
+  "x": [
+   "Correta: pg_dump.",
+   "Errada: psql é o cliente interativo.",
+   "Errada: não existe.",
+   "Errada: gunzip descompacta.",
+   "Errada: não existe."
+  ],
+  "r": "DPE RR · 2015",
+  "rc": "Analista de Sistemas (DPE RR)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "DPE RR 2015"
+  ]
+ },
+ {
+  "id": "TEC-BD-378150",
+  "m": "ESP",
+  "a": "BD",
+  "s": "Oracle – processo SMON",
+  "q": "O processo de background Oracle que executa a recuperação, se necessário, na inicialização da instância e que é responsável pela limpeza dos segmentos temporários que não estão mais em uso é o",
+  "o": [
+   "Process Monitor Process (PMON).",
+   "Checkpoint Process (CKPT).",
+   "System Monitor Process (SMON).",
+   "Log Writer Process (LGWR).",
+   "Recoverer Process (RECO)."
+  ],
+  "c": 2,
+  "e": "**Entenda o assunto:** O SMON faz a recuperação da instância na inicialização e limpa segmentos temporários em desuso. O PMON limpa processos de usuário que falharam.\n**Por que esta é a resposta:** SMON.\n**Dica de prova:** SMON = recuperação da instância e limpeza de temporários.",
+  "x": [
+   "Errada: PMON trata processos de usuário.",
+   "Errada: CKPT sinaliza checkpoints.",
+   "Correta: SMON.",
+   "Errada: LGWR grava redo.",
+   "Errada: RECO resolve transações distribuídas."
+  ],
+  "r": "TRE PE · 2011",
+  "rc": "Analista Judiciário (TRE PE)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRE PE 2011"
+  ]
+ },
+ {
+  "id": "TEC-BD-378151",
+  "m": "ESP",
+  "a": "BD",
+  "s": "Oracle – estruturas lógicas de armazenamento",
+  "q": "Contém apenas estruturas de armazenamento lógico do banco de dados Oracle:",
+  "o": [
+   "data blocks, extents e segments.",
+   "datafiles, extents e segments.",
+   "datafiles, redo log files e control files.",
+   "datafiles, data blocks e control files.",
+   "control files, redo log files e data blocks."
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** As estruturas lógicas são tablespace, segmento, extensão e bloco de dados. Datafiles, redo logs e control files são estruturas físicas (arquivos).\n**Por que esta é a resposta:** Blocos, extensões e segmentos são estruturas lógicas.\n**Dica de prova:** Lógico: bloco/extensão/segmento. Físico: arquivos.",
+  "x": [
+   "Correta: blocos, extensões e segmentos.",
+   "Errada: datafiles são físicos.",
+   "Errada: todos físicos.",
+   "Errada: datafiles e control files são físicos.",
+   "Errada: arquivos são físicos."
+  ],
+  "r": "TRE PE · 2011",
+  "rc": "Analista Judiciário (TRE PE)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRE PE 2011"
+  ]
+ },
+ {
+  "id": "TEC-BD-414132",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – tuning com índices",
+  "q": "Uma das recomendações na prática do tuning no PostgreSQL como forma de melhorar o desempenho das tabelas com grandes quantidades de registros e especialmente com muitos acessos é a inserção de",
+  "o": [
+   "índices em todos os campos das tabelas.",
+   "valores nulos em campos que compõem a cláusula WHERE ou que fazem parte de cláusulas ORDER BY, GROUP BY.",
+   "valores nulos em campos que compõem o statement SELECT sem cláusula WHERE.",
+   "índices em campos que compõem a cláusula WHERE ou que fazem parte de cláusulas ORDER BY, GROUP BY.",
+   "índices em todos os campos que compõem um statement SELECT DISTINCT e/ou cláusula CONSTRAINT."
+  ],
+  "c": 3,
+  "e": "**Entenda o assunto:** Índices ajudam nas colunas usadas em WHERE, ORDER BY e GROUP BY. Indexar todas as colunas atrapalha as escritas e consome espaço.\n**Por que esta é a resposta:** Índices em colunas de WHERE, ORDER BY e GROUP BY.\n**Dica de prova:** Indexe o que é filtrado/ordenado/agrupado.",
+  "x": [
+   "Errada: indexar tudo prejudica as escritas.",
+   "Errada: nulos não melhoram o desempenho.",
+   "Errada: nulos não melhoram o desempenho.",
+   "Correta: índices nas colunas de WHERE/ORDER BY/GROUP BY.",
+   "Errada: indexar tudo é excessivo."
+  ],
+  "r": "Pref Teresina · 2016",
+  "rc": "Técnico de Nível Superior (PGM Teresina)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "Pref Teresina 2016"
+  ]
+ },
+ {
+  "id": "TEC-BD-456606",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – INSERT DEFAULT VALUES",
+  "q": "Um comando SQL, cuja sintaxe é válida no PostgreSQL 9.3, está apresentado em:",
+  "o": [
+   "DELETE FROM tabTRT WHERE data processo= \"13-AGO-2013\";",
+   "UPDATE trabTRT SETTING mes = 10 INSTEAD mes = 5;",
+   "CREATE TABLE tab2 TRT { id integer, nome texts, salario numerical};",
+   "INSERT INTO tabTRT DEFAULT VALUES;",
+   "SELECT nome1, nome2, nome 3 FROM tab2TRT ORDER FOR nome1 AFTER nome2;"
+  ],
+  "c": 3,
+  "e": "**Entenda o assunto:** INSERT INTO tabela DEFAULT VALUES insere uma linha com os valores padrão e é válido no PostgreSQL. As demais têm erros de sintaxe (SETTING, chaves, ORDER FOR, aspas duplas).\n**Por que esta é a resposta:** INSERT INTO … DEFAULT VALUES.\n**Dica de prova:** DEFAULT VALUES = linha com padrões.",
+  "x": [
+   "Errada: aspas duplas e nome de coluna inválidos.",
+   "Errada: SETTING/INSTEAD não existem.",
+   "Errada: chaves e tipos inválidos.",
+   "Correta: INSERT … DEFAULT VALUES.",
+   "Errada: ORDER FOR/AFTER não existem."
+  ],
+  "r": "TRT 11 · 2017",
+  "rc": "Técnico Judiciário (TRT 11ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 11 2017"
+  ]
+ },
+ {
+  "id": "TEC-BD-477287",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – SUBSTRING com expressão regular",
+  "q": "Ao executar a instrução SELECT SUBSTRING('XY1234Z', 'Y*([0-9]{1,3})'); no PostgreSQL versão 9.4 será exibido o valor",
+  "o": [
+   "123",
+   "Y12",
+   "Y",
+   "1234",
+   "XY1"
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** Com expressão regular, SUBSTRING devolve o trecho correspondente ao grupo entre parênteses. O grupo ([0-9]{1,3}) casa, no máximo, 3 dígitos: 123.\n**Por que esta é a resposta:** 123.\n**Dica de prova:** Com grupo (), devolve só o grupo.",
+  "x": [
+   "Correta: 123.",
+   "Errada: o resultado é só o grupo de dígitos.",
+   "Errada: o grupo é numérico.",
+   "Errada: o limite é 3 dígitos.",
+   "Errada: o resultado é só o grupo."
+  ],
+  "r": "TRT 24 · 2017",
+  "rc": "Analista Judiciário (TRT 24ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 24 2017"
+  ]
+ },
+ {
+  "id": "TEC-BD-543941",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – CREATE DATABASE TEMPLATE",
+  "q": "No PostgreSQL 8.3 há duas bases de dados padrão utilizadas quando se cria uma nova base de dados. Se o objetivo for utilizar a base de dados padrão denominada template0, o comando a ser empregado na criação da base de dados teste é CREATE DATABASE",
+  "o": [
+   "USEDB template0",
+   "STANDARDDB template0",
+   "WITH template0",
+   "HAVING template0",
+   "teste TEMPLATE template0"
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** A sintaxe é CREATE DATABASE nome TEMPLATE modelo. Sem TEMPLATE, usa-se o template1.\n**Por que esta é a resposta:** CREATE DATABASE teste TEMPLATE template0.\n**Dica de prova:** TEMPLATE escolhe o modelo.",
+  "x": [
+   "Errada: não existe.",
+   "Errada: não existe.",
+   "Errada: falta o nome e TEMPLATE.",
+   "Errada: HAVING é do SELECT.",
+   "Correta: teste TEMPLATE template0."
+  ],
+  "r": "DPE RS · 2017",
+  "rc": "Analista (DPE RS)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "DPE RS 2017"
+  ]
+ },
+ {
+  "id": "TEC-BD-584527",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – COALESCE",
+  "q": "Um Analista de Suporte que utiliza o PostgreSQL possui uma tabela employee, com os campos id, name e salary. Deseja uma consulta que exiba todos os nomes e salários, de forma que, se o salário for nulo, exiba o valor 0 (zero). Terá que utilizar a instrução SELECT name,",
+  "o": [
+   "NVDL(salary, 0) FROM employee;",
+   "IFNL(salary, 0) FROM employee;",
+   "COALESCE(salary, 0) FROM employee;",
+   "IFNULL(salary;'0') FROM employee;",
+   "NVL(salary;0) FROM employee;"
+  ],
+  "c": 2,
+  "e": "**Entenda o assunto:** No PostgreSQL, a função padrão para tratar nulos é COALESCE. NVL é do Oracle e IFNULL, do MySQL.\n**Por que esta é a resposta:** COALESCE(salary, 0).\n**Dica de prova:** PostgreSQL: COALESCE.",
+  "x": [
+   "Errada: não existe.",
+   "Errada: não existe.",
+   "Correta: COALESCE.",
+   "Errada: IFNULL é do MySQL e a sintaxe está errada.",
+   "Errada: NVL é do Oracle."
+  ],
+  "r": "TST · 2017",
+  "rc": "Analista Judiciário (TST)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TST 2017"
+  ]
+ },
+ {
+  "id": "TEC-BD-606571",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – CHAR(n) e octet_length",
+  "q": "Considere as instruções SQL no PostgreSQL 9.0:\n\nCREATE TABLE processo (proc_num character(24));\nINSERT INTO processo SELECT '0000125-40.' || '1981.403.6100';\nSELECT proc_num, octet_length(proc_num) FROM processo;\n\nSerá exibido na tela",
+  "o": [
+   "0000125-40.1981.403.6100 e 24.",
+   "uma mensagem de erro, pois para concatenar valores, no lugar de || deve ser usado &&.",
+   "1981.403.6100 e 24.",
+   "uma mensagem de erro, já que o comando octet_length não existe.",
+   "uma mensagem de buffer overflow."
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** No PostgreSQL, || concatena textos e a string resultante tem 24 caracteres, cabendo exatamente em character(24). octet_length devolve o tamanho em bytes: 24.\n**Por que esta é a resposta:** Mostra o número completo e 24.\n**Dica de prova:** || concatena; octet_length = bytes.",
+  "x": [
+   "Correta: valor completo e 24.",
+   "Errada: || é a concatenação no PostgreSQL.",
+   "Errada: mostra o valor completo.",
+   "Errada: octet_length existe.",
+   "Errada: não há overflow, a string cabe."
+  ],
+  "r": "DPE AM · 2018",
+  "rc": "Analista em Gestão (DPE AM)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "DPE AM 2018"
+  ]
+ },
+ {
+  "id": "TEC-BD-606748",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – postgresql.conf",
+  "q": "No PostgreSQL 8 é possível configurar diversos parâmetros de funcionamento por meio da edição do arquivo",
+  "o": [
+   "postgresql.data.",
+   "pgsql.gz.",
+   "pgsql.java.",
+   "pgsql.prog.",
+   "postgresql.conf."
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** O arquivo principal de configuração do servidor PostgreSQL é o postgresql.conf.\n**Por que esta é a resposta:** postgresql.conf.\n**Dica de prova:** Configuração = postgresql.conf.",
+  "x": [
+   "Errada: não existe.",
+   "Errada: não existe.",
+   "Errada: não existe.",
+   "Errada: não existe.",
+   "Correta: postgresql.conf."
+  ],
+  "r": "DPE AM · 2018",
+  "rc": "Analista em Gestão (DPE AM)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "DPE AM 2018"
+  ]
+ },
+ {
+  "id": "TEC-BD-607470",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – INNER JOIN USING",
+  "q": "Considere as tabelas Tab1 (cod, tipo) com (1, Guarda), (2, Tutela), (3, Adoção) e Tab2 (cod, idadedomenor) com (1, 5), (3, 2), (5, 7), em um banco PostgreSQL 9. Um Técnico fez uma consulta que resultou em:\n\ncod | tipo | idadedomenor\n1 | Guarda | 5\n3 | Adoção | 2\n\nO comando utilizado foi",
+  "o": [
+   "SELECT * FROM Tab1 INNER JOIN Tab2 USING (cod);",
+   "SELECT * FROM Tab1 IN JOIN Tab2 ON Tab1.cod = Tab2.cod;",
+   "SELECT * FROM Tab1 RIGHT JOIN Tab2 IN Tab1.cod = Tab2.cod;",
+   "SELECT * FROM Tab1 FULL JOIN Tab2 IN Tab1.cod = Tab2.cod;",
+   "SELECT * FROM Tab1 CROSS JOIN Tab2;"
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** O resultado traz só os códigos presentes nas duas tabelas (1 e 3), o que é INNER JOIN. USING (cod) junta pela coluna comum e exibe cod uma única vez.\n**Por que esta é a resposta:** INNER JOIN … USING (cod).\n**Dica de prova:** USING junta por coluna de mesmo nome.",
+  "x": [
+   "Correta: INNER JOIN USING (cod).",
+   "Errada: IN JOIN não existe.",
+   "Errada: IN no lugar de ON e RIGHT traria cod 5.",
+   "Errada: FULL traria os códigos 2 e 5.",
+   "Errada: CROSS JOIN geraria 9 linhas."
+  ],
+  "r": "DPE AM · 2018",
+  "rc": "Assistente Técnico em Tecnologia da Informação (DPE AM)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "DPE AM 2018"
+  ]
+ },
+ {
+  "id": "TEC-BD-618565",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – ROLLBACK TO SAVEPOINT",
+  "q": "Em um banco PostgreSQL, um Analista executou as instruções abaixo na tabela funcionario.\n\nBEGIN;\nUPDATE funcionario SET salario = salario - 1000.00 WHERE nome = 'João';\nSAVEPOINT ps1;\nUPDATE funcionario SET salario = salario + 1000.00 WHERE nome = 'Paulo';\n  I\nUPDATE funcionario SET salario = salario + 1000.00 WHERE nome = 'Marcos';\nCOMMIT;\n\nNa segunda instrução UPDATE, o Analista aumentou o salário de Paulo quando deveria aumentar o de Marcos. Para desfazer só o segundo UPDATE e prosseguir, a lacuna I deve conter",
+  "o": [
+   "CANCEL OPERATION;",
+   "RESTORE TO ps1;",
+   "CANCEL UPDATE;",
+   "ROLLBACK -1;",
+   "ROLLBACK TO ps1;"
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** ROLLBACK TO nome_do_savepoint desfaz o que veio depois do ponto de salvamento, mantendo a transação e o primeiro UPDATE.\n**Por que esta é a resposta:** ROLLBACK TO ps1.\n**Dica de prova:** SAVEPOINT marca; ROLLBACK TO volta.",
+  "x": [
+   "Errada: não existe.",
+   "Errada: RESTORE não existe.",
+   "Errada: não existe.",
+   "Errada: não existe.",
+   "Correta: ROLLBACK TO ps1."
+  ],
+  "r": "TRT 6 · 2018",
+  "rc": "Analista Judiciário (TRT 6ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 6 2018"
+  ]
+ },
+ {
+  "id": "TEC-BD-733694",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – ALTER TABLE RENAME",
+  "q": "O comando do PostgreSQL (9.5) que permite substituir o nome de uma tabela chamada cliente, para a denominação paciente é",
+  "o": [
+   "CHANGE TABLE cliente WITH paciente;",
+   "CASCADE TABLE cliente -> paciente;",
+   "ALTER TABLE cliente RENAME TO paciente;",
+   "CONTROL TABLE cliente AS paciente;",
+   "MODIFY TABLE cliente FOR paciente;"
+  ],
+  "c": 2,
+  "e": "**Entenda o assunto:** Renomear tabela: ALTER TABLE nome_antigo RENAME TO nome_novo.\n**Por que esta é a resposta:** ALTER TABLE cliente RENAME TO paciente.\n**Dica de prova:** ALTER TABLE … RENAME TO ….",
+  "x": [
+   "Errada: não existe.",
+   "Errada: não existe.",
+   "Correta: ALTER TABLE … RENAME TO ….",
+   "Errada: não existe.",
+   "Errada: não existe."
+  ],
+  "r": "MPE PE · 2018",
+  "rc": "Analista Ministerial (MPE PE)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "MPE PE 2018"
+  ]
+ },
+ {
+  "id": "TEC-BD-1236237",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – VACUUM",
+  "q": "Todo processo de atualização intensa que envolva tipos de dados de tamanho variável, como CHAR ou VARCHAR, com muita inclusão e exclusão de registros, produz muita fragmentação do espaço em disco. Para contornar o problema, o PostgreSQL, em sua versão 8.2, recomenda executar com frequência, sobre as tabelas muito atualizadas, o seguinte comando:",
+  "o": [
+   "ANALYSE [Banco] [VERBOSE] [modo];",
+   "ANALYSE [modo] [VERBOSE] [VACUUM] [tabela];",
+   "REWRITE [tabela] [VERBOSE] [modo];",
+   "REWRITE [banco] AFTER REINDEX [VERBOSE];",
+   "VACUUM [modo] [VERBOSE] [ANALYSE] [tabela];"
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** O VACUUM recupera o espaço ocupado por linhas mortas (atualizadas ou excluídas) e reduz o inchaço. Pode combinar com ANALYZE para atualizar estatísticas.\n**Por que esta é a resposta:** VACUUM [VERBOSE] [ANALYZE] tabela.\n**Dica de prova:** VACUUM limpa linhas mortas.",
+  "x": [
+   "Errada: ANALYSE só atualiza estatísticas.",
+   "Errada: a sintaxe não corresponde.",
+   "Errada: REWRITE não existe.",
+   "Errada: REWRITE não existe.",
+   "Correta: VACUUM."
+  ],
+  "r": "ALAP · 2020",
+  "rc": "Analista Legislativo (ALAP)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "ALAP 2020"
+  ]
+ },
+ {
+  "id": "TEC-BD-1236268",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – SELECT FOR UPDATE",
+  "q": "O bloqueio em nível de linha, no PostgreSQL 11.x, é obtido automaticamente quando a linha é atualizada ou excluída. Os bloqueios em nível de linha não afetam a consulta aos dados, já que bloqueiam apenas gravações na mesma linha.\n\nPara 'forçar' um bloqueio de linha em um comando SELECT, deve-se usar:",
+  "o": [
+   "WITH LOCK.",
+   "EXCLUSIVE.",
+   "FOR UPDATE.",
+   "NO UPDATE.",
+   "LINE LOCK."
+  ],
+  "c": 2,
+  "e": "**Entenda o assunto:** SELECT … FOR UPDATE bloqueia as linhas retornadas, impedindo que outras transações as alterem até o fim da transação.\n**Por que esta é a resposta:** FOR UPDATE.\n**Dica de prova:** FOR UPDATE = bloqueio de linha.",
+  "x": [
+   "Errada: não existe.",
+   "Errada: é modo de bloqueio de tabela.",
+   "Correta: FOR UPDATE.",
+   "Errada: não existe.",
+   "Errada: não existe."
+  ],
+  "r": "ALAP · 2020",
+  "rc": "Analista Legislativo (ALAP)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "ALAP 2020"
+  ]
+ },
+ {
+  "id": "TEC-BD-1817808",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – pg_dumpall",
+  "q": "No PostgreSQL, para fazer backup full de todo o cluster, incluindo schemas, bancos de dados, tabelas, templates, usuários e roles, assim como suas permissões, utiliza-se o comando cuja sintaxe está abaixo:\n\n<comando> -p <porta> -U <usuario> -h <host> -f <path/nome_arquivo_backup>\n\nNa sintaxe apresentada, <comando> refere-se à",
+  "o": [
+   "SQL-dump.",
+   "pg_dump.",
+   "psql.",
+   "pg_dumpall.",
+   "pg_rmain."
+  ],
+  "c": 3,
+  "e": "**Entenda o assunto:** O pg_dumpall faz o dump de todo o cluster, com roles e tablespaces. O pg_dump salva um único banco.\n**Por que esta é a resposta:** pg_dumpall.\n**Dica de prova:** pg_dump = um banco; pg_dumpall = cluster.",
+  "x": [
+   "Errada: não é comando.",
+   "Errada: salva um banco só.",
+   "Errada: psql é cliente.",
+   "Correta: pg_dumpall.",
+   "Errada: não é o utilitário padrão."
+  ],
+  "r": "TJ SC · 2021",
+  "rc": "Analista (TJ SC)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TJ SC 2021"
+  ]
+ },
+ {
+  "id": "TEC-BD-2113014",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – REVOKE ALL",
+  "q": "No PostgreSQL, em condições ideais, para revogar todos os direitos do usuário user001 na tabela produtos, um Analista deve utilizar o comando",
+  "o": [
+   "GRANT REVOKE ALL ON produtos FROM user001;",
+   "REVOKE PERMISSIONS ON produtos FROM user001;",
+   "APPLY REVOKE ON produtos FROM user001;",
+   "REVOKE ALL ON produtos FROM user001;",
+   "REVOKE ALL PERMISSIONS ON produtos FROM USER user001;"
+  ],
+  "c": 3,
+  "e": "**Entenda o assunto:** A sintaxe é REVOKE ALL ON tabela FROM usuário.\n**Por que esta é a resposta:** REVOKE ALL ON produtos FROM user001.\n**Dica de prova:** REVOKE … ON … FROM ….",
+  "x": [
+   "Errada: GRANT REVOKE não existe.",
+   "Errada: PERMISSIONS não existe.",
+   "Errada: APPLY não existe.",
+   "Correta: REVOKE ALL ON … FROM ….",
+   "Errada: PERMISSIONS e USER não fazem parte."
+  ],
+  "r": "TRT 4 · 2022",
+  "rc": "Analista Judiciário (TRT 4ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 4 2022"
+  ]
+ },
+ {
+  "id": "TEC-BD-2133458",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – FETCH FIRST",
+  "q": "No PostgreSQL 12, para buscar e exibir apenas as 5 primeiras linhas da tabela processos utiliza-se o comando SELECT * FROM processos",
+  "o": [
+   "SEARCH FIRST 5 ROWS;",
+   "GET FIRST 5 ROWS ONLY;",
+   "SEARCH ROWS=5 START=1;",
+   "FETCH FIRST 5 ROWS ONLY;",
+   "FETCH ROWS=5 FROM BEGIN;"
+  ],
+  "c": 3,
+  "e": "**Entenda o assunto:** O padrão SQL, aceito no PostgreSQL, limita as linhas com FETCH FIRST n ROWS ONLY (o PostgreSQL também tem LIMIT).\n**Por que esta é a resposta:** FETCH FIRST 5 ROWS ONLY.\n**Dica de prova:** Limitar: FETCH FIRST n ROWS ONLY / LIMIT n.",
+  "x": [
+   "Errada: SEARCH não existe.",
+   "Errada: GET não existe.",
+   "Errada: sintaxe inexistente.",
+   "Correta: FETCH FIRST 5 ROWS ONLY.",
+   "Errada: sintaxe inexistente."
+  ],
+  "r": "TRT 19 · 2022",
+  "rc": "Técnico Judiciário (TRT 19ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 19 2022"
+  ]
+ },
+ {
+  "id": "TEC-BD-2159014",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – DROP IF EXISTS e RETURNING",
+  "q": "Um Analista, trabalhando em um banco de dados PostgreSQL, inseriu a seguinte sequência de comandos:\n\nDROP TABLE ..I.. TRTContatos;\nCREATE TABLE TRTContatos (cod serial PRIMARY KEY, orgao VARCHAR(255) NOT NULL, email VARCHAR(255) NOT NULL, descricao VARCHAR(255));\nINSERT INTO TRTContatos (orgao, email) VALUES ('Ouvidoria','ouvidoria@trt22.jus.br'), ('Escola Judicial','ejud@trt22.jus.br'), ('Corregedoria','secor@trt22.jus.br') ..II..;\n\nÉ correto afirmar que",
+  "o": [
+   "haverá erro, pois não é possível fazer inserção de múltiplas linhas em tabelas do PostgreSQL.",
+   "haverá erro devido ao fato de as 3 linhas a serem inseridas na tabela TRTContatos não terem os 4 campos informados em CREATE TABLE.",
+   "I deve ser preenchido com IF EXISTS e II deve ser preenchido com RETURNING * para que as linhas inseridas sejam apresentadas.",
+   "I deve ser preenchido com ALL ROWS e II deve ficar sem nenhum preenchimento.",
+   "faltou um _ entre cod e serial, pois o certo seria cod_serial PRIMARY KEY."
+  ],
+  "c": 2,
+  "e": "**Entenda o assunto:** DROP TABLE IF EXISTS evita erro se a tabela não existir, e INSERT … RETURNING * devolve as linhas inseridas. O PostgreSQL aceita inserir várias linhas, e as colunas não informadas ficam com serial/padrão.\n**Por que esta é a resposta:** IF EXISTS na lacuna I e RETURNING * na lacuna II.\n**Dica de prova:** IF EXISTS evita erro; RETURNING mostra o inserido.",
+  "x": [
+   "Errada: múltiplas linhas são permitidas.",
+   "Errada: colunas omitidas assumem o padrão.",
+   "Correta: IF EXISTS e RETURNING *.",
+   "Errada: ALL ROWS não existe.",
+   "Errada: serial é um tipo."
+  ],
+  "r": "TRT 22 · 2022",
+  "rc": "Analista Judiciário (TRT 22ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 22 2022"
+  ]
+ },
+ {
+  "id": "TEC-BD-2160558",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – DROP IF EXISTS e SERIAL",
+  "q": "Um Técnico, trabalhando em um banco PostgreSQL, inseriu:\n\nDROP TABLE ..I.. TRTContatos;\nCREATE TABLE TRTContatos (codigo ...II... PRIMARY KEY, orgao VARCHAR(255) NOT NULL, email VARCHAR(255) NOT NULL);\n\nPara que uma eventual tabela TRTContatos anterior seja excluída e que o campo codigo seja preenchido automaticamente com números sequenciais a partir de 1, as lacunas I e II devem ser, correta e respectivamente, preenchidas com",
+  "o": [
+   "ALL ROWS − COUNT UP",
+   "IF EXISTS − SERIAL",
+   "IF EXISTS − SEQUENTIAL",
+   "ALL RECORDS − COUNT UP",
+   "ALL RECORDS − SERIAL"
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** DROP TABLE IF EXISTS exclui a tabela anterior, se existir, sem erro. O tipo SERIAL gera números sequenciais automáticos a partir de 1.\n**Por que esta é a resposta:** IF EXISTS e SERIAL.\n**Dica de prova:** IF EXISTS evita erro; SERIAL autoincrementa.",
+  "x": [
+   "Errada: não existem.",
+   "Correta: IF EXISTS e SERIAL.",
+   "Errada: SEQUENTIAL não existe.",
+   "Errada: não existem.",
+   "Errada: ALL RECORDS não existe."
+  ],
+  "r": "TRT 22 · 2022",
+  "rc": "Técnico Judiciário (TRT 22ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 22 2022"
+  ]
+ },
+ {
+  "id": "TEC-BD-2296530",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – tipos serial",
+  "q": "Um técnico precisa utilizar tipos de dados descritos assim na documentação do PostgreSQL: 'These data types are not true types, but merely a notational convenience for creating unique identifier columns (similar to the AUTO_INCREMENT property supported by some other databases)'. Os tipos de dados referidos no texto são",
+  "o": [
+   "smallserial, serial e bigserial.",
+   "smallbyte, byte e bigbyte.",
+   "int2, int4 e int8.",
+   "bytea Hex Format e bytea Escape Format.",
+   "enum e unique."
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** smallserial, serial e bigserial são atalhos que criam colunas inteiras com sequência automática, equivalentes ao AUTO_INCREMENT de outros SGBDs.\n**Por que esta é a resposta:** smallserial, serial e bigserial.\n**Dica de prova:** SERIAL = inteiro + sequência.",
+  "x": [
+   "Correta: serial.",
+   "Errada: não existem.",
+   "Errada: são inteiros comuns, sem autoincremento.",
+   "Errada: são formatos de bytea.",
+   "Errada: não são identificadores automáticos."
+  ],
+  "r": "TRT 5 · 2022",
+  "rc": "Técnico Judiciário (TRT 5ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 5 2022"
+  ]
+ },
+ {
+  "id": "TEC-BD-2324724",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – visão materializada",
+  "q": "No PostgreSQL 13 o comando CREATE MATERIALIZED VIEW executa a consulta de definição da visão materializada e o seu resultado é usado para popular a visão quando o comando é executado. Posteriormente, a visão pode ser",
+  "o": [
+   "atualizada por meio da execução do comando REFRESH MATERIALIZED VIEW.",
+   "excluída por meio da execução do comando XCLUDE MVIEW.",
+   "modificada por meio da execução do comando ALTER MATERIALIZED VIEW.",
+   "atualizada por meio da execução do comando UPDATE MATERIALIZED VIEW.",
+   "reconstruída por meio da execução do comando REFRESH MVIEW."
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** A visão materializada guarda o resultado e é atualizada com REFRESH MATERIALIZED VIEW. Também pode ser alterada (ALTER) e excluída (DROP).\n**Por que esta é a resposta:** REFRESH MATERIALIZED VIEW atualiza os dados.\n**Dica de prova:** Materializada: REFRESH.",
+  "x": [
+   "Correta: REFRESH MATERIALIZED VIEW.",
+   "Errada: a exclusão é DROP MATERIALIZED VIEW.",
+   "Errada: ALTER existe, mas o gabarito oficial considera REFRESH.",
+   "Errada: UPDATE MATERIALIZED VIEW não existe.",
+   "Errada: REFRESH MVIEW não existe."
+  ],
+  "r": "DETRAN AP · 2022",
+  "rc": "Analista (DETRAN AP)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "DETRAN AP 2022"
+  ]
+ },
+ {
+  "id": "TEC-BD-2339854",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – SELECT … INTO",
+  "q": "Em um banco de dados PostgreSQL 13, deseja-se criar a tabela Tab_TRT18 utilizando o comando SELECT, com o valor 1 no campo Vara, o valor Juiz1 no campo NomeJuiz e o valor vt1goiania@trt18.jus.br no campo Email. O comando correto é:",
+  "o": [
+   "SELECT Vara AS 1, NomeJuiz AS 'Juiz1', Email AS 'vt1goiania@trt18.jus.br' INTO Tab_TRT18;",
+   "SELECT 1 AS Vara, 'Juiz1' AS NomeJuiz, 'vt1goiania@trt18.jus.br' AS Email INTO Tab_TRT18;",
+   "SELECT INTO Tab_TRT18 (1 AS Vara, 'Juiz1' AS NomeJuiz, 'vt1goiania@trt18.jus.br' AS Email);",
+   "SELECT INTO Tab_TRT18 Vara AS 1, NomeJuiz AS 'Juiz1', Email AS 'vt1goiania@trt18.jus.br';",
+   "SELECT VALUES (1 AS Vara, 'Juiz1' AS NomeJuiz, 'vt1goiania@trt18.jus.br' AS Email) INTO Tab_TRT18;"
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** SELECT … INTO nova_tabela cria a tabela a partir do resultado. Os valores literais recebem alias com AS: 1 AS Vara.\n**Por que esta é a resposta:** SELECT 1 AS Vara, 'Juiz1' AS NomeJuiz, '…' AS Email INTO Tab_TRT18.\n**Dica de prova:** INTO nova tabela depois da lista de colunas.",
+  "x": [
+   "Errada: alias e valores invertidos.",
+   "Correta: literais com alias e INTO.",
+   "Errada: INTO fora de lugar e sintaxe inválida.",
+   "Errada: INTO fora de lugar e alias invertidos.",
+   "Errada: SELECT VALUES não existe assim."
+  ],
+  "r": "TRT 18 · 2023",
+  "rc": "Analista Judiciário (TRT 18ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 18 2023"
+  ]
+ },
+ {
+  "id": "TEC-BD-2341094",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – TRUNCATE TABLE",
+  "q": "Em um banco PostgreSQL 13 existe uma tabela TRT18_temp. Um Técnico foi solicitado a esvaziar todos os dados dessa tabela. Para isso, ele utilizou o comando",
+  "o": [
+   "TRUNCATE TRT18_temp CASCADE;",
+   "DROP TABLE IF_EXISTS TRT18_temp;",
+   "DROP TABLE TRT18_temp;",
+   "TRUNCATE TABLE TRT18_temp;",
+   "EMPTY TABLE TRT18_temp;"
+  ],
+  "c": 3,
+  "e": "**Entenda o assunto:** TRUNCATE TABLE esvazia a tabela mantendo a estrutura. Usar CASCADE esvazia também as tabelas dependentes, e DROP remove a tabela.\n**Por que esta é a resposta:** TRUNCATE TABLE TRT18_temp.\n**Dica de prova:** TRUNCATE esvazia; DROP remove.",
+  "x": [
+   "Errada: CASCADE afetaria tabelas dependentes (o gabarito considera a forma simples).",
+   "Errada: IF_EXISTS é inválido e DROP remove a tabela.",
+   "Errada: DROP remove a tabela.",
+   "Correta: TRUNCATE TABLE.",
+   "Errada: EMPTY não existe."
+  ],
+  "r": "TRT 18 · 2023",
+  "rc": "Técnico Judiciário (TRT 18ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 18 2023"
+  ]
+ },
+ {
+  "id": "TEC-BD-2454923",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – GRANT de role",
+  "q": "No PostgreSQL, para conceder o privilégio de ser membro do papel analistas à usuária Paula, utiliza-se a instrução",
+  "o": [
+   "ENABLE ACCESS FOR analistas TO Paula;",
+   "CREATE ROLE analistas TO Paula;",
+   "GRANT ROLE('analistas') TO USER('root');",
+   "GRANT analistas TO Paula;",
+   "ENABLE analistas TO Paula;"
+  ],
+  "c": 3,
+  "e": "**Entenda o assunto:** A participação em um papel se concede com GRANT papel TO usuário.\n**Por que esta é a resposta:** GRANT analistas TO Paula.\n**Dica de prova:** GRANT role TO usuário.",
+  "x": [
+   "Errada: ENABLE não existe.",
+   "Errada: CREATE ROLE cria papel.",
+   "Errada: sintaxe inválida.",
+   "Correta: GRANT analistas TO Paula.",
+   "Errada: ENABLE não existe."
+  ],
+  "r": "MPE PB · 2023",
+  "rc": "Analista Ministerial (MPE PB)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "MPE PB 2023"
+  ]
+ },
+ {
+  "id": "TEC-BD-2456022",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – EXPLAIN ANALYZE",
+  "q": "Considere a prática de tuning no PostgreSQL 14. Na criação do banco de dados e especialmente na criação das consultas, é importante atentar para planejamento, normalização e consultas otimizadas. Para tanto, é importante e adequada a orientação obtida com o uso do recurso combinado",
+  "o": [
+   "SELECT DISTINCT.",
+   "EXPLAIN ANALYZE.",
+   "ANALYZE WHEN.",
+   "ORDER BY INDEX.",
+   "EXPLAIN AVERAGE."
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** EXPLAIN ANALYZE executa a consulta e mostra o plano com tempos e linhas reais, base do tuning.\n**Por que esta é a resposta:** EXPLAIN ANALYZE.\n**Dica de prova:** EXPLAIN = plano; ANALYZE = executa e mede.",
+  "x": [
+   "Errada: DISTINCT remove repetidos.",
+   "Correta: EXPLAIN ANALYZE.",
+   "Errada: não existe.",
+   "Errada: não existe.",
+   "Errada: não existe."
+  ],
+  "r": "MPE PB · 2023",
+  "rc": "Analista Ministerial (MPE PB)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "MPE PB 2023"
+  ]
+ },
+ {
+  "id": "TEC-BD-2456029",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – REVOKE UPDATE",
+  "q": "Considere que contadora seja um usuário e conta seja uma tabela. No PostgreSQL 14, a remoção do privilégio para atualizar conta dado à contadora é feita com o comando",
+  "o": [
+   "REVOKE ACCESS TO conta ON contadora;",
+   "REVOKE UPDATE ON conta FROM contadora;",
+   "DELETE PREVILEGES ON conta TO contadora;",
+   "DELETE UPDATE TO conta FROM contadora;",
+   "GRANT REVOKE TO conta UPDATE TO contadora;"
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** REVOKE privilégio ON tabela FROM usuário retira a permissão.\n**Por que esta é a resposta:** REVOKE UPDATE ON conta FROM contadora.\n**Dica de prova:** REVOKE … ON … FROM ….",
+  "x": [
+   "Errada: sintaxe inexistente.",
+   "Correta: REVOKE UPDATE ON … FROM ….",
+   "Errada: DELETE não revoga.",
+   "Errada: DELETE não revoga.",
+   "Errada: GRANT REVOKE não existe."
+  ],
+  "r": "MPE PB · 2023",
+  "rc": "Analista Ministerial (MPE PB)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "MPE PB 2023"
+  ]
+ },
+ {
+  "id": "TEC-BD-2456116",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – ALTER TABLE OWNER",
+  "q": "No PostgreSQL 14, um novo proprietário chamado novoprop pode ser atribuído à tabela tabela1 com o comando",
+  "o": [
+   "GRANT TABLE tabela1 OWNER ON novoprop;",
+   "UPDATE TABLE FOR tabela1 OWNER TO novoprop;",
+   "ALTER TABLE tabela1 NEWOWNER novoprop;",
+   "GRANT TABLE tabela1 NEWOWNER novoprop;",
+   "ALTER TABLE tabela1 OWNER TO novoprop;"
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** A troca de dono usa ALTER TABLE nome OWNER TO novo_dono.\n**Por que esta é a resposta:** ALTER TABLE tabela1 OWNER TO novoprop.\n**Dica de prova:** ALTER … OWNER TO ….",
+  "x": [
+   "Errada: GRANT não troca dono.",
+   "Errada: UPDATE TABLE não existe.",
+   "Errada: NEWOWNER não existe.",
+   "Errada: GRANT não troca dono.",
+   "Correta: OWNER TO."
+  ],
+  "r": "MPE PB · 2023",
+  "rc": "Analista Ministerial (MPE PB)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "MPE PB 2023"
+  ]
+ },
+ {
+  "id": "TEC-BD-2456143",
+  "m": "ESP",
+  "a": "BD",
+  "s": "SQL – UPDATE com WHERE",
+  "q": "Um analista necessitou atualizar o salário (salario_emp) do empregado de nome Claude Manaru (nome_emp) para 100, na tabela Empregado. No PostgreSQL 14 ele escreveu corretamente a expressão",
+  "o": [
+   "GET Empregado SET salario_emp BY 100 WHERE nome_emp = 'Claude Manaru';",
+   "UPDATE Empregado SET salario_emp = 100 WHERE nome_emp = 'Claude Manaru';",
+   "UPDATE Empregado WHERE nome_emp = 'Claude Manaru' ON salario_emp = 100;",
+   "SET Empregado ALTER salario_emp = 100 WHERE nome_emp = 'Claude Manaru';",
+   "CHANGE Empregado WHERE nome_emp = 'Claude Manaru' ON salario_emp = 100;"
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** UPDATE tabela SET coluna = valor WHERE condição.\n**Por que esta é a resposta:** UPDATE Empregado SET salario_emp = 100 WHERE ….\n**Dica de prova:** UPDATE … SET … WHERE ….",
+  "x": [
+   "Errada: GET e BY não existem.",
+   "Correta: UPDATE … SET … WHERE ….",
+   "Errada: WHERE e ON fora de lugar.",
+   "Errada: SET ALTER não existe.",
+   "Errada: CHANGE não existe."
+  ],
+  "r": "MPE PB · 2023",
+  "rc": "Analista Ministerial (MPE PB)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "MPE PB 2023"
+  ]
+ },
+ {
+  "id": "TEC-BD-2569355",
+  "m": "ESP",
+  "a": "BD",
+  "s": "Oracle/PL-SQL – sintaxe do REVOKE",
+  "q": "No Oracle/PLSQL, a sintaxe correta para a revogação de privilégios em tabelas é:",
+  "o": [
+   "apply no privileges on object from user.",
+   "delete privileges on object from user.",
+   "revoke privileges on object from user.",
+   "revoke on object from user privileges.",
+   "on object from user delete privileges."
+  ],
+  "c": 2,
+  "e": "**Entenda o assunto:** A sintaxe é REVOKE privilégios ON objeto FROM usuário.\n**Por que esta é a resposta:** revoke privileges on object from user.\n**Dica de prova:** REVOKE … ON … FROM ….",
+  "x": [
+   "Errada: não existe.",
+   "Errada: DELETE não revoga.",
+   "Correta: REVOKE … ON … FROM ….",
+   "Errada: ordem incorreta.",
+   "Errada: não existe."
+  ],
+  "r": "INFRAERO · 2011",
+  "rc": "Analista Superior III (INFRAERO)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "INFRAERO 2011"
+  ]
+ },
+ {
+  "id": "TEC-BD-3409669",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – VACUUM",
+  "q": "Um analista de uma Secretaria de Estado analisa uma base PostgreSQL e, para manter a saúde e a performance do banco, pretende remover tuplas obsoletas, limpar dados mortos, recuperar espaço em disco e atualizar estatísticas das tabelas. Essa operação deve ser realizada através do comando",
+  "o": [
+   "NOTIFY",
+   "CLEAR",
+   "LISTEN",
+   "VACUUM",
+   "EXPLAIN"
+  ],
+  "c": 3,
+  "e": "**Entenda o assunto:** VACUUM recupera o espaço de tuplas mortas e, com ANALYZE, atualiza estatísticas.\n**Por que esta é a resposta:** VACUUM.\n**Dica de prova:** VACUUM = limpeza de tuplas mortas.",
+  "x": [
+   "Errada: NOTIFY envia notificação.",
+   "Errada: não existe.",
+   "Errada: LISTEN recebe notificação.",
+   "Correta: VACUUM.",
+   "Errada: EXPLAIN mostra o plano."
+  ],
+  "r": "SEAD PI · 2024",
+  "rc": "Analista Governamental (SEAD PI)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "SEAD PI 2024"
+  ]
+ },
+ {
+  "id": "TEC-BD-3410661",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – ON CONFLICT",
+  "q": "Para definir uma ação alternativa caso um registro proposto viole uma restrição de unicidade no PostgreSQL, deve-se usar o comando",
+  "o": [
+   "ON CONFLICT",
+   "ON EQUAL",
+   "WHEN CONFLICT",
+   "ON MATCHED",
+   "WHEN MATCHED"
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** INSERT … ON CONFLICT (…) DO NOTHING/DO UPDATE define o que fazer em caso de violação de unicidade (upsert).\n**Por que esta é a resposta:** ON CONFLICT.\n**Dica de prova:** Upsert no PostgreSQL = ON CONFLICT.",
+  "x": [
+   "Correta: ON CONFLICT.",
+   "Errada: não existe.",
+   "Errada: não existe.",
+   "Errada: ON MATCHED não existe no PostgreSQL.",
+   "Errada: WHEN MATCHED é do MERGE."
+  ],
+  "r": "SEAD PI · 2024",
+  "rc": "Analista Governamental (SEAD PI)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "SEAD PI 2024"
+  ]
+ },
+ {
+  "id": "TEC-BD-3905742",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – migração com pg_dump e pg_restore",
+  "q": "O Ministério Público precisa migrar um grande volume de dados de processos judiciais digitais de um banco PostgreSQL para outro servidor PostgreSQL, preservando metadados e garantindo desempenho na transferência. Em condições ideais, a ação correta a ser adotada é",
+  "o": [
+   "utilizar o SQL Server Integrated Services (SSIS) diretamente sobre PostgreSQL, que permite que todos os metadados e constraints sejam migrados automaticamente.",
+   "executar o comando nativo mysqlpump para exportar os dados do banco de origem, seguido de importação com mysql no destino.",
+   "utilizar o comando bcp (bulk copy program) do SQL Server para exportar dados do PostgreSQL para arquivos binários.",
+   "utilizar o comando nativo pg_dump no banco de origem, gerando um arquivo de backup lógico, e restaurar no destino com pg_restore.",
+   "executar o utilitário expdp/impdp (Data Pump) do Oracle para exportar os dados do PostgreSQL."
+  ],
+  "c": 3,
+  "e": "**Entenda o assunto:** Os utilitários nativos do PostgreSQL são pg_dump (exporta) e pg_restore (importa), preservando estrutura, metadados e dados. mysqlpump, bcp e expdp pertencem a outros SGBDs.\n**Por que esta é a resposta:** pg_dump + pg_restore.\n**Dica de prova:** Ferramenta nativa do SGBD de origem.",
+  "x": [
+   "Errada: SSIS é do SQL Server.",
+   "Errada: mysqlpump é do MySQL.",
+   "Errada: bcp é do SQL Server.",
+   "Correta: pg_dump e pg_restore.",
+   "Errada: expdp/impdp é do Oracle."
+  ],
+  "r": "MPE SE · 2026",
+  "rc": "Analista do Ministério Público (MPE SE)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "MPE SE 2026"
+  ]
+ },
+ {
+  "id": "TEC-BD-3905755",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – script com psql",
+  "q": "Uma analista elaborou o Shell Script abaixo para monitorar informações de processos armazenados em PostgreSQL.\n\n#!/bin/bash\nDATA=$(date +\"%Y-%m-%d\")\nQTD=$(psql -U usuario -d ministpub -t -c \"SELECT COUNT(*) FROM processo;\")\necho \"$DATA - $QTD\" >> /var/log/processos_diarios.log\n\nAo ser executado em condições ideais e com as devidas permissões, esse script",
+  "o": [
+   "cria automaticamente uma tabela processos_diarios dentro do banco de dados e insere nela a data e o número de processos existentes.",
+   "conecta ao banco de dados e remove todos os registros da tabela processo, registrando o total excluído em um arquivo de log.",
+   "lista todos os processos da tabela processo e exporta os resultados em formato CSV para a pasta de logs.",
+   "realiza um backup completo do banco ministpub e anota no log o tamanho do arquivo gerado, junto com a data.",
+   "recupera a contagem de registros da tabela processo, adiciona a data atual e grava essas informações em um arquivo de log localizado em /var/log/processos_diarios.log."
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** O psql -c executa a consulta COUNT(*), e a saída vai para QTD. O echo junta a data e a quantidade, e >> acrescenta a linha ao arquivo de log.\n**Por que esta é a resposta:** Conta os registros e grava data e total no arquivo de log.\n**Dica de prova:** $(...) captura saída; >> acrescenta ao arquivo.",
+  "x": [
+   "Errada: não cria tabela.",
+   "Errada: não remove registros.",
+   "Errada: não lista nem exporta CSV.",
+   "Errada: não faz backup.",
+   "Correta: conta, junta a data e grava no log."
+  ],
+  "r": "MPE SE · 2026",
+  "rc": "Analista do Ministério Público (MPE SE)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "MPE SE 2026"
+  ]
+ },
+ {
+  "id": "TEC-BD-4018767",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – index-only scan e VACUUM",
+  "q": "Uma base de dados no PostgreSQL 11+, majoritariamente append-only e que usa planos do tipo index-only scan, ainda apresenta muitos heap fetches quando comandos são executados com EXPLAIN (ANALYZE, BUFFERS). A ação operacional que tende a viabilizar a leitura somente pelo índice com maior consistência é",
+  "o": [
+   "alterar o nível de isolamento para REPEATABLE READ na sessão de leitura, pois isso torna as tuplas implicitamente visíveis ao índice.",
+   "forçar enable_seqscan = off na sessão, pois isso converte o plano em index-only scan evitando leituras no heap.",
+   "ajustar random_page_cost para reduzir a penalidade de acesso aleatório e induzir o otimizador a evitar o heap.",
+   "executar VACUUM (rotineiro/automático bem ajustado) para aumentar a marcação all-visible e reduzir a necessidade de visitar o heap.",
+   "criar um índice B-tree com INCLUDE nas colunas projetadas, pois isso elimina a dependência de visibilidade de tuplas no heap."
+  ],
+  "c": 3,
+  "e": "**Entenda o assunto:** No index-only scan, o PostgreSQL só evita o heap quando a página está marcada como all-visible no mapa de visibilidade, e quem mantém esse mapa é o VACUUM.\n**Por que esta é a resposta:** VACUUM aumenta as páginas all-visible e reduz heap fetches.\n**Dica de prova:** Visibility map ← VACUUM.",
+  "x": [
+   "Errada: isolamento não altera o mapa de visibilidade.",
+   "Errada: enable_seqscan não evita o heap.",
+   "Errada: o custo só muda o plano escolhido.",
+   "Correta: VACUUM atualiza o mapa de visibilidade.",
+   "Errada: INCLUDE não elimina a checagem de visibilidade."
+  ],
+  "r": "MPE AL · 2026",
+  "rc": "Analista do Ministério Público (MPE AL)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "MPE AL 2026"
+  ]
+ },
+ {
+  "id": "TEC-BD-4124221",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – recuperação pontual (PITR)",
+  "q": "Após a exclusão acidental de registros fiscais às 14h32, a equipe de administração do PostgreSQL precisa restaurar a base exatamente ao estado imediatamente anterior ao incidente, usando mecanismos nativos de recuperação temporal, preservando a consistência transacional e sem usar delayed standby. O procedimento que atende ao requisito é",
+  "o": [
+   "reexecutar os logs de transação disponíveis diretamente sobre os datafiles ativos sem interromper a instância principal.",
+   "executar um VACUUM FULL seguido de restauração parcial das tabelas afetadas utilizando snapshots do sistema operacional.",
+   "restaurar um backup base consistente e reaplicar os arquivos WAL arquivados até o instante imediatamente anterior ao evento ocorrido.",
+   "promover o servidor de replicação assíncrona para primário e descartar os segmentos WAL posteriores ao horário do incidente.",
+   "restaurar exclusivamente os arquivos de tablespace mais recentes e sincronizar os catálogos internos utilizando CHECKPOINT manual."
+  ],
+  "c": 2,
+  "e": "**Entenda o assunto:** A recuperação pontual (PITR) restaura um backup base e reaplica os WALs arquivados até o instante-alvo (recovery_target_time), antes do incidente.\n**Por que esta é a resposta:** Backup base + WAL arquivado até o instante anterior ao incidente.\n**Dica de prova:** PITR = base backup + WAL até o alvo.",
+  "x": [
+   "Errada: não se reaplica WAL sobre arquivos ativos.",
+   "Errada: VACUUM FULL não recupera dados apagados.",
+   "Correta: backup base + WAL até o instante.",
+   "Errada: o standby já replicou a exclusão.",
+   "Errada: não restaura de forma consistente."
+  ],
+  "r": "SEFAZ CE · 2026",
+  "rc": "Auditor Fiscal da Fazenda Estadual (SEFAZ CE)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "SEFAZ CE 2026"
+  ]
+ },
+ {
+  "id": "TEC-BD-182993",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – CROSS JOIN",
+  "q": "No PostgreSQL, após uma operação de CROSS JOIN entre uma tabela 1 e uma tabela 2, a tabela resultante irá conter",
+  "o": [
+   "ambas as linhas das tabelas 1 e 2, porém somente as colunas que possuam correspondência em ambas as tabelas.",
+   "as colunas da tabela 1 que possuam uma correspondência na tabela 2, sendo o número de linhas determinado pelas colunas com ocorrência.",
+   "apenas as linhas da tabela 1 e ambas as colunas da tabela 1 e da tabela 2.",
+   "apenas as colunas da tabela 1 e ambas as linhas da tabela 1 e da tabela 2.",
+   "todas as colunas da tabela 1, seguidas por todas as colunas da tabela 2. Caso as tabelas possuam N e M linhas, respectivamente, a tabela resultante terá N*M linhas."
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** CROSS JOIN é o produto cartesiano: combina cada linha de uma tabela com todas as da outra, sem condição de junção.\n**Por que esta é a resposta:** Todas as colunas das duas tabelas e N × M linhas.\n**Dica de prova:** CROSS JOIN = produto cartesiano (N×M).",
+  "x": [
+   "Errada: não filtra por correspondência.",
+   "Errada: não há correspondência.",
+   "Errada: traz as colunas das duas tabelas e as linhas combinadas.",
+   "Errada: traz as colunas das duas.",
+   "Correta: colunas das duas e N×M linhas."
+  ],
+  "r": "TRT 12 · 2013",
+  "rc": "Técnico Judiciário (TRT 12ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 12 2013"
+  ]
+ },
+ {
+  "id": "TEC-BD-182995",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – pg_sleep",
+  "q": "Em PostgreSQL, uma função permite que o processamento da query seja interrompido por um determinado número de segundos. Este comando é chamado de",
+  "o": [
+   "until.",
+   "delay.",
+   "wait.",
+   "pg_sleep.",
+   "stop."
+  ],
+  "c": 3,
+  "e": "**Entenda o assunto:** A função pg_sleep(segundos) pausa a execução pelo tempo informado.\n**Por que esta é a resposta:** pg_sleep.\n**Dica de prova:** pg_sleep(n) = pausa de n segundos.",
+  "x": [
+   "Errada: não existe.",
+   "Errada: não existe.",
+   "Errada: não existe.",
+   "Correta: pg_sleep.",
+   "Errada: não existe."
+  ],
+  "r": "TRT 12 · 2013",
+  "rc": "Técnico Judiciário (TRT 12ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 12 2013"
+  ]
+ },
+ {
+  "id": "TEC-BD-183409",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – INSERT com múltiplas linhas",
+  "q": "Considere o trecho em PostgreSQL:\n\nINSERT INTO products (product_no, name, price) VALUES (1, 'Cheese', 9.99), (2, 'Bread', 1.99), (3, 'Milk', 2.99);\n\nConsiderando que a tabela products já existe com essas colunas, esse trecho irá resultar",
+  "o": [
+   "na adição de 3 novas colunas na tabela products.",
+   "na adição de 3 novas linhas na tabela products.",
+   "em erro, pois não é possível múltiplas inserções em um único comando SQL.",
+   "em erro, pois para se realizar múltiplas inserções é necessário a utilização da cláusula SELECT.",
+   "em erro, pois múltiplas inserções são possíveis somente com a utilização de colchetes."
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** VALUES aceita várias tuplas separadas por vírgula. Cada tupla vira uma linha nova.\n**Por que esta é a resposta:** Adiciona 3 linhas.\n**Dica de prova:** INSERT … VALUES (…), (…), (…).",
+  "x": [
+   "Errada: INSERT adiciona linhas, não colunas.",
+   "Correta: 3 novas linhas.",
+   "Errada: múltiplas inserções são permitidas.",
+   "Errada: não precisa de SELECT.",
+   "Errada: colchetes não são usados."
+  ],
+  "r": "TRT 12 · 2013",
+  "rc": "Analista Judiciário (TRT 12ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 12 2013"
+  ]
+ },
+ {
+  "id": "TEC-BD-183413",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – cascading triggers",
+  "q": "Em PostgreSQL, se uma função de um gatilho (trigger) executar comandos SQL, existe a possibilidade destes comandos também executarem outros gatilhos. Este processo é conhecido como",
+  "o": [
+   "cascading triggers.",
+   "recursive triggers.",
+   "sub-triggers.",
+   "indented triggers.",
+   "multi-trigger."
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** Quando um trigger dispara comandos que acionam outros triggers, tem-se triggers em cascata (cascading triggers).\n**Por que esta é a resposta:** Cascading triggers.\n**Dica de prova:** Trigger acionando trigger = cascata.",
+  "x": [
+   "Correta: cascading triggers.",
+   "Errada: recursivo é um trigger que dispara a si mesmo.",
+   "Errada: não existe.",
+   "Errada: não existe.",
+   "Errada: não existe."
+  ],
+  "r": "TRT 12 · 2013",
+  "rc": "Analista Judiciário (TRT 12ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 12 2013"
+  ]
+ },
+ {
+  "id": "TEC-BD-183414",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – initdb e localização",
+  "q": "Localização refere-se ao fato de uma aplicação respeitar as preferências culturais sobre alfabetos, classificação, formatação de números etc. PostgreSQL usa o padrão ISO C e POSIX fornecidos pelo sistema operacional do servidor para aplicar as regras de localização. O suporte à localização é automaticamente inicializado quando um cluster de banco de dados é criado usando o comando",
+  "o": [
+   "create cluster.",
+   "create database.",
+   "initdb.",
+   "ccluster.",
+   "locale init."
+  ],
+  "c": 2,
+  "e": "**Entenda o assunto:** O initdb cria o cluster de bancos do PostgreSQL e define a localização (locale) padrão.\n**Por que esta é a resposta:** initdb.\n**Dica de prova:** initdb cria o cluster.",
+  "x": [
+   "Errada: não é o utilitário.",
+   "Errada: cria um banco dentro do cluster.",
+   "Correta: initdb.",
+   "Errada: não existe.",
+   "Errada: não existe."
+  ],
+  "r": "TRT 12 · 2013",
+  "rc": "Analista Judiciário (TRT 12ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 12 2013"
+  ]
+ },
+ {
+  "id": "TEC-BD-216656",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – pg_dump formato tar",
+  "q": "Paulo fez uma cópia de segurança do banco trt13 para o arquivo tribunal.tar, no formato tar e incluindo os objetos grandes, para depois restaurar com pg_restore. A instrução utilizada foi",
+  "o": [
+   "pg_dump -Ec -h trt13 > tribunal.tar",
+   "pg_dump -Ft -b trt13 > tribunal.tar",
+   "pg_dump -tar -a trt13 > tribunal.tar",
+   "pg_dump -tar -c trt13 > tribunal.tar",
+   "pg_dump -Fp -b trt13 > tribunal.tar"
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** No pg_dump, -F define o formato (t = tar, c = custom, p = texto simples) e -b inclui os objetos grandes (blobs). Os formatos tar e custom são os restauráveis com pg_restore.\n**Por que esta é a resposta:** pg_dump -Ft -b.\n**Dica de prova:** -Ft = tar; -b = blobs.",
+  "x": [
+   "Errada: -E define a codificação e -h o host.",
+   "Correta: -Ft (tar) e -b (blobs).",
+   "Errada: -tar não existe e -a é só dados.",
+   "Errada: -tar não existe e -c limpa objetos.",
+   "Errada: -Fp é texto simples, não tar."
+  ],
+  "r": "TRT 13 · 2014",
+  "rc": "Analista Judiciário (TRT 13ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 13 2014"
+  ]
+ },
+ {
+  "id": "TEC-BD-230783",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – arrays",
+  "q": "No PostgreSQL 9.1, a forma de se declarar um atributo com o tipo Array de duas dimensões, tendo o nome teste, é",
+  "o": [
+   ". . . teste [ [ ] ] . . .",
+   ". . . teste 2 [ ] . . .",
+   ". . . teste [ 2 ] . . .",
+   ". . . teste [ ] [ ] . . .",
+   ". . . teste [ ] x [ ] . . ."
+  ],
+  "c": 3,
+  "e": "**Entenda o assunto:** Em PostgreSQL, cada par de colchetes após o tipo define uma dimensão: tipo[][] é um array de duas dimensões.\n**Por que esta é a resposta:** [ ] [ ].\n**Dica de prova:** Cada [] = uma dimensão.",
+  "x": [
+   "Errada: sintaxe inválida.",
+   "Errada: sintaxe inválida.",
+   "Errada: [2] define o tamanho de uma dimensão.",
+   "Correta: dois pares de colchetes.",
+   "Errada: sintaxe inválida."
+  ],
+  "r": "TRT 1 · 2014",
+  "rc": "Técnico Judiciário (TRT 1ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 1 2014"
+  ]
+ },
+ {
+  "id": "TEC-BD-252572",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – tipos de data e hora",
+  "q": "O PostgreSQL disponibiliza um amplo conjunto de tipos de dados nativos. Dentre os tipos para data e hora estão: time, timestamp, date e",
+  "o": [
+   "bigdate.",
+   "datetime.",
+   "datetimeoffset.",
+   "smalldatetime.",
+   "interval."
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** Os tipos de data e hora do PostgreSQL são date, time, timestamp e interval. datetime, smalldatetime e datetimeoffset são do SQL Server.\n**Por que esta é a resposta:** interval.\n**Dica de prova:** PostgreSQL: date, time, timestamp, interval.",
+  "x": [
+   "Errada: não existe.",
+   "Errada: é do SQL Server/MySQL.",
+   "Errada: é do SQL Server.",
+   "Errada: é do SQL Server.",
+   "Correta: interval."
+  ],
+  "r": "TRF 1 · 2014",
+  "rc": "Técnico Judiciário (TRF 1ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRF 1 2014"
+  ]
+ },
+ {
+  "id": "TEC-BD-252574",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – diferença entre datas",
+  "q": "No PostgreSQL, para se obter o número de dias entre as datas 25/12/2013 e 20/06/2014, exibindo este número com o rótulo de coluna Intervalo em dias, utiliza-se a instrução",
+  "o": [
+   "SELECT datediff(DAY, convert(datetime,'2013-12-25'), convert(datetime,'2014-06-20')) AS 'Intervalo em dias';",
+   "SELECT date ('2014-06-20') - date ('2013-12-25') AS \"Intervalo em dias\";",
+   "SELECT to_date('20-06-2014') - to_date('25-12-2013') AS \"Intervalo em dias\";",
+   "SELECT to_date('2014-06-20') - to_date('2013-12-25') AS 'Intervalo em dias' FROM sys.dual;",
+   "SELECT date('2014-06-20') - date('2013-12-25') AS Intervalo em dias;"
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** No PostgreSQL, subtrair duas datas devolve o número de dias. O alias com espaços exige aspas duplas. datediff e convert são do SQL Server, e sys.dual é do Oracle.\n**Por que esta é a resposta:** date(fim) - date(início) com alias entre aspas duplas.\n**Dica de prova:** PostgreSQL: data − data = dias.",
+  "x": [
+   "Errada: sintaxe do SQL Server.",
+   "Correta: subtração de datas e alias com aspas duplas.",
+   "Errada: to_date exige o formato como 2º argumento.",
+   "Errada: sys.dual é do Oracle e o alias usa aspas simples.",
+   "Errada: alias com espaços sem aspas."
+  ],
+  "r": "TRF 1 · 2014",
+  "rc": "Técnico Judiciário (TRF 1ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRF 1 2014"
+  ]
+ },
+ {
+  "id": "TEC-BD-252578",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – ALTER COLUMN DROP DEFAULT",
+  "q": "No PostgreSQL, para remover o valor padrão de uma coluna chamada preco em uma tabela chamada produto, utiliza-se a instrução",
+  "o": [
+   "ALTER TABLE produto ALTER COLUMN preco DROP DEFAULT;",
+   "ALTER COLUMN preco FROM produto DROP DEFAULT ON;",
+   "MODIFY COLUMN preco FROM produto DROP DEFAULT;",
+   "ALTER COLUMN preco FROM produto REMOVE DEFAULT;",
+   "ALTER TABLE produto MODIFY COLUMN preco DROP DEFAULT ON;"
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** A sintaxe é ALTER TABLE tabela ALTER COLUMN coluna DROP DEFAULT.\n**Por que esta é a resposta:** ALTER TABLE … ALTER COLUMN … DROP DEFAULT.\n**Dica de prova:** ALTER TABLE ALTER COLUMN DROP DEFAULT.",
+  "x": [
+   "Correta: sintaxe completa.",
+   "Errada: falta ALTER TABLE.",
+   "Errada: MODIFY não é do PostgreSQL.",
+   "Errada: REMOVE não existe.",
+   "Errada: MODIFY COLUMN não existe no PostgreSQL."
+  ],
+  "r": "TRF 1 · 2014",
+  "rc": "Técnico Judiciário (TRF 1ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRF 1 2014"
+  ]
+ },
+ {
+  "id": "TEC-BD-253991",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – tipos de dados e tamanhos",
+  "q": "O PostgreSQL 9.1 admite diversos tipos de dados. Dentre eles, o tipo de dados",
+  "o": [
+   "integer requer 8 bytes para seu armazenamento.",
+   "boolean admite até 3 valores distintos.",
+   "money requer 4 bytes para seu armazenamento.",
+   "para armazenamento de endereços IPv4 não está disponível.",
+   "smallint requer 2 bytes para seu armazenamento."
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** No PostgreSQL, smallint ocupa 2 bytes, integer 4 bytes e bigint 8 bytes. O boolean tem true/false e null (se admitir nulos), money ocupa 8 bytes, e há o tipo inet para endereços IP.\n**Por que esta é a resposta:** smallint requer 2 bytes.\n**Dica de prova:** smallint 2, integer 4, bigint 8.",
+  "x": [
+   "Errada: integer ocupa 4 bytes.",
+   "Errada: boolean tem true e false (mais o nulo).",
+   "Errada: money ocupa 8 bytes.",
+   "Errada: existe o tipo inet.",
+   "Correta: smallint = 2 bytes."
+  ],
+  "r": "TCE RS · 2014",
+  "rc": "Auditor Público Externo (TCE RS)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TCE RS 2014"
+  ]
+ },
+ {
+  "id": "TEC-BD-288931",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – INITCAP",
+  "q": "Em PostgreSQL, a função que converte a primeira letra da string informada em letra maiúscula, alterando todas as letras subsequentes dessa string para minúsculas se chama",
+  "o": [
+   "chgstr.",
+   "altertext.",
+   "initcap.",
+   "upper.",
+   "toupper."
+  ],
+  "c": 2,
+  "e": "**Entenda o assunto:** INITCAP deixa a primeira letra de cada palavra em maiúscula e as demais em minúscula. UPPER converte tudo para maiúsculas.\n**Por que esta é a resposta:** initcap.\n**Dica de prova:** INITCAP = capitaliza.",
+  "x": [
+   "Errada: não existe.",
+   "Errada: não existe.",
+   "Correta: initcap.",
+   "Errada: upper converte tudo para maiúsculas.",
+   "Errada: não existe."
+  ],
+  "r": "TCE AM · 2012",
+  "rc": "Auditor Técnico de Controle Externo (TCE AM)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TCE AM 2012"
+  ]
+ },
+ {
+  "id": "TEC-BD-321129",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – serial",
+  "q": "No PostgreSQL, o tipo de dados numérico considerado meramente uma notação conveniente para definir colunas identificadoras únicas, semelhante à propriedade de autoincremento em alguns SGBDs, é o tipo",
+  "o": [
+   "serial.",
+   "smallint.",
+   "byte.",
+   "bit.",
+   "blob."
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** O serial cria uma coluna inteira com sequência automática, equivalente ao AUTO_INCREMENT.\n**Por que esta é a resposta:** serial.\n**Dica de prova:** SERIAL = autoincremento.",
+  "x": [
+   "Correta: serial.",
+   "Errada: smallint é um inteiro comum.",
+   "Errada: não existe.",
+   "Errada: bit guarda bits.",
+   "Errada: blob não é tipo do PostgreSQL."
+  ],
+  "r": "TRE PB · 2015",
+  "rc": "Técnico Judiciário (TRE PB)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRE PB 2015"
+  ]
+ },
+ {
+  "id": "TEC-BD-482587",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – mudar o dono do objeto",
+  "q": "No PostgreSQL, quando um objeto é criado, é atribuído um dono, que é o usuário que executou o comando de criação. Para mudar o dono de uma tabela, índice, sequência ou visão deve ser utilizado o comando",
+  "o": [
+   "GRANT, com a cláusula UPDATE.",
+   "ALTER TABLE, com a cláusula OWNER.",
+   "REVOKE, com a cláusula UPDATE.",
+   "ALTER OWNER, com a cláusula ENTITY.",
+   "GRANT, com a cláusula OWNER."
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** A troca de dono usa ALTER TABLE … OWNER TO novo_dono (e comandos ALTER equivalentes para outros objetos).\n**Por que esta é a resposta:** ALTER TABLE … OWNER.\n**Dica de prova:** OWNER TO muda o dono.",
+  "x": [
+   "Errada: GRANT concede privilégios.",
+   "Correta: ALTER TABLE com OWNER.",
+   "Errada: REVOKE retira privilégios.",
+   "Errada: não existe.",
+   "Errada: GRANT não muda o dono."
+  ],
+  "r": "ALEPE · 2014",
+  "rc": "Analista Legislativo (ALEPE)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "ALEPE 2014"
+  ]
+ },
+ {
+  "id": "TEC-BD-482588",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – CREATE TABLESPACE",
+  "q": "No PostgreSQL, os espaços de tabelas permitem aos administradores definir locais no sistema de arquivos onde os arquivos dos objetos do banco podem ser armazenados. Para criar o espaço de tabelas teste no diretório /data/teste pertencendo ao usuário souza, utiliza-se a instrução:",
+  "o": [
+   "CREATE TABLESPACE teste OWNER souza LOCATION '/data/teste';",
+   "CREATE TABLESPACE teste URI '/data/teste' OWNER souza;",
+   "CREATE TABLESPACE teste OWNER souza URI '/data/teste';",
+   "CREATE SPACE teste LOCATION '/data/teste' OWNER souza;",
+   "CREATE NAMESPACE teste LOCATION '/data/teste' OWNER souza;"
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** A sintaxe é CREATE TABLESPACE nome OWNER dono LOCATION 'diretório'.\n**Por que esta é a resposta:** CREATE TABLESPACE teste OWNER souza LOCATION '/data/teste'.\n**Dica de prova:** TABLESPACE … OWNER … LOCATION ….",
+  "x": [
+   "Correta: OWNER e LOCATION.",
+   "Errada: URI não existe.",
+   "Errada: URI não existe.",
+   "Errada: CREATE SPACE não existe.",
+   "Errada: NAMESPACE não é tablespace."
+  ],
+  "r": "ALEPE · 2014",
+  "rc": "Analista Legislativo (ALEPE)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "ALEPE 2014"
+  ]
+ },
+ {
+  "id": "TEC-BD-686090",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – COALESCE",
+  "q": "No PostgreSQL, a função COALESCE",
+  "o": [
+   "retorna verdade ou falso conforme o padrão corresponda ou não à cadeia de caracteres fornecida.",
+   "é uma expressão condicional genérica, semelhante às declarações if/else de outras linguagens.",
+   "é uma declaração SELECT arbitrária, ou uma subconsulta, processada para determinar se retorna alguma linha.",
+   "retorna o primeiro de seus argumentos que não for nulo. Só retorna nulo quando todos os seus argumentos são nulos.",
+   "permite a conversão do carimbo do tempo (time stamp) para uma zona horária diferente."
+  ],
+  "c": 3,
+  "e": "**Entenda o assunto:** COALESCE(a, b, c…) devolve o primeiro argumento não nulo e só devolve nulo se todos forem nulos.\n**Por que esta é a resposta:** Retorna o primeiro argumento não nulo.\n**Dica de prova:** COALESCE = primeiro não nulo.",
+  "x": [
+   "Errada: descreve SIMILAR TO/LIKE.",
+   "Errada: descreve CASE.",
+   "Errada: descreve EXISTS.",
+   "Correta: primeiro não nulo.",
+   "Errada: descreve AT TIME ZONE."
+  ],
+  "r": "MPE PE · 2012",
+  "rc": "Analista Ministerial (MPE PE)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "MPE PE 2012"
+  ]
+ },
+ {
+  "id": "TEC-BD-688257",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – xmlagg",
+  "q": "Em PostgreSQL, um conjunto de funções e expressões está disponível para a geração de XML. A função, similar à xmlconcat, que concatena as colunas xml entre linhas de uma tabela é denominada",
+  "o": [
+   "xmllist.",
+   "xmlrowcat.",
+   "xmlgrep.",
+   "xmlagg.",
+   "xmlconcr."
+  ],
+  "c": 3,
+  "e": "**Entenda o assunto:** xmlagg é uma função de agregação que concatena valores xml entre as linhas. xmlconcat concatena os valores dentro de uma mesma linha.\n**Por que esta é a resposta:** xmlagg.\n**Dica de prova:** xmlagg = agregação entre linhas.",
+  "x": [
+   "Errada: não existe.",
+   "Errada: não existe.",
+   "Errada: não existe.",
+   "Correta: xmlagg.",
+   "Errada: não existe."
+  ],
+  "r": "MPE PE · 2012",
+  "rc": "Técnico Ministerial (MPE PE)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "MPE PE 2012"
+  ]
+ },
+ {
+  "id": "TEC-BD-482574",
+  "m": "ESP",
+  "a": "BD",
+  "s": "SQL – renomear tabela",
+  "q": "Em um banco de dados há duas tabelas, departamento e funcionario. Para mudar o nome da tabela funcionario para empregado utiliza-se",
+  "o": [
+   "RENAME TABLE funcionario FROM empregado;",
+   "RENAME TABLE funcionario UPDATE TO empregado;",
+   "RENAME funcionario ALTER TO empregado;",
+   "UPDATE TABLE funcionario RENAME TO empregado;",
+   "ALTER TABLE funcionario RENAME TO empregado;"
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** A sintaxe é ALTER TABLE nome_atual RENAME TO novo_nome.\n**Por que esta é a resposta:** ALTER TABLE funcionario RENAME TO empregado.\n**Dica de prova:** ALTER TABLE … RENAME TO ….",
+  "x": [
+   "Errada: sintaxe inexistente.",
+   "Errada: sintaxe inexistente.",
+   "Errada: sintaxe inexistente.",
+   "Errada: UPDATE TABLE não existe.",
+   "Correta: ALTER TABLE … RENAME TO …."
+  ],
+  "r": "ALEPE · 2014",
+  "rc": "Analista Legislativo (ALEPE)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "ALEPE 2014"
+  ]
+ },
+ {
+  "id": "TEC-BD-733696",
+  "m": "ESP",
+  "a": "BD",
+  "s": "MongoDB – show dbs e mongodump",
+  "q": "No MongoDB, os comandos para exibir a lista de bancos de dados presentes no servidor e para gerar um backup são, respectivamente,",
+  "o": [
+   "show dbs e mongodump.",
+   "list dbs e mongodrop.",
+   "copy dbs e mongouse.",
+   "use dbs e mongoname.",
+   "serve dbs e mongofind."
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** No shell do MongoDB, show dbs lista os bancos. O utilitário mongodump gera o backup (e mongorestore restaura).\n**Por que esta é a resposta:** show dbs e mongodump.\n**Dica de prova:** show dbs lista; mongodump faz backup.",
+  "x": [
+   "Correta: show dbs e mongodump.",
+   "Errada: list dbs e mongodrop não são esses comandos.",
+   "Errada: não existem.",
+   "Errada: use troca de banco.",
+   "Errada: não existem."
+  ],
+  "r": "MPE PE · 2018",
+  "rc": "Analista Ministerial (MPE PE)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "MPE PE 2018"
+  ]
+ },
+ {
+  "id": "TEC-BD-1569877",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – comando MOVE",
+  "q": "No PostgreSQL, o comando MOVE é utilizado para reposicionar",
+  "o": [
+   "uma tabela em um banco de dados.",
+   "uma linha em uma tabela.",
+   "uma coluna em uma linha.",
+   "o cursor sem trazer dados.",
+   "uma view em uma tabela."
+  ],
+  "c": 3,
+  "e": "**Entenda o assunto:** MOVE reposiciona um cursor sem devolver dados, como o FETCH mas sem retornar linhas.\n**Por que esta é a resposta:** O cursor, sem trazer dados.\n**Dica de prova:** MOVE = FETCH sem retorno.",
+  "x": [
+   "Errada: não move tabelas.",
+   "Errada: não move linhas.",
+   "Errada: não move colunas.",
+   "Correta: reposiciona o cursor.",
+   "Errada: não move views."
+  ],
+  "r": "MPE AP · 2012",
+  "rc": "Analista Ministerial (MPE AP)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "MPE AP 2012"
+  ]
+ },
+ {
+  "id": "TEC-BD-1569880",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – efetivar transação",
+  "q": "No PostgreSQL, o comando utilizado para efetivar a transação corrente é chamado",
+  "o": [
+   "END.",
+   "ROLLBACK.",
+   "TRANSFER.",
+   "EFFECTIVE.",
+   "SELECT."
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** No PostgreSQL, END é sinônimo de COMMIT: efetiva a transação corrente. ROLLBACK a desfaz.\n**Por que esta é a resposta:** END (equivalente a COMMIT).\n**Dica de prova:** END = COMMIT.",
+  "x": [
+   "Correta: END.",
+   "Errada: ROLLBACK desfaz.",
+   "Errada: não existe.",
+   "Errada: não existe.",
+   "Errada: SELECT consulta."
+  ],
+  "r": "MPE AP · 2012",
+  "rc": "Analista Ministerial (MPE AP)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "MPE AP 2012"
+  ]
+ },
+ {
+  "id": "TEC-BD-1569946",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – DECLARE cursor",
+  "q": "Em bancos de dados PostgreSQL, o comando DECLARE é utilizado para",
+  "o": [
+   "criar uma classe de operadores que define como um determinado tipo de dado pode ser usado em um índice.",
+   "criar cursores, que podem ser utilizados para retornar, de cada vez, um pequeno número de linhas em uma consulta.",
+   "criar uma tabela, inicialmente vazia, no banco de dados corrente.",
+   "registrar um novo tipo de dado para uso no banco de dados corrente.",
+   "registrar uma nova linguagem procedural a ser utilizada em consultas ao banco de dados."
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** DECLARE cria um cursor, que permite recuperar poucas linhas por vez de uma consulta (com FETCH).\n**Por que esta é a resposta:** Criar cursores.\n**Dica de prova:** DECLARE cursor → FETCH.",
+  "x": [
+   "Errada: é CREATE OPERATOR CLASS.",
+   "Correta: cria cursores.",
+   "Errada: é CREATE TABLE.",
+   "Errada: é CREATE TYPE.",
+   "Errada: é CREATE LANGUAGE."
+  ],
+  "r": "MPE AP · 2012",
+  "rc": "Técnico Ministerial (MPE AP)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "MPE AP 2012"
+  ]
+ },
+ {
+  "id": "TEC-BD-1569947",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – isolamento Serializable",
+  "q": "Quando o nível de isolamento de uma transação no PostgreSQL é definido como serializável (Serializable), o comando SELECT enxerga apenas os dados efetivados",
+  "o": [
+   "durante a transação, desde que as transações concorrentes tenham feito COMMIT.",
+   "por transações simultâneas.",
+   "após o início da transação, desde que as transações simultâneas tenham efetivado as alterações no banco de dados.",
+   "antes de a transação começar.",
+   "durante a transação, desde que as transações concorrentes não tenham feito COMMIT."
+  ],
+  "c": 3,
+  "e": "**Entenda o assunto:** No nível Serializable, a transação trabalha com um instantâneo tirado no início: só enxerga o que foi efetivado antes de começar.\n**Por que esta é a resposta:** Antes de a transação começar.\n**Dica de prova:** Serializable = snapshot do início.",
+  "x": [
+   "Errada: não vê o que é efetivado durante a transação.",
+   "Errada: não vê dados de simultâneas.",
+   "Errada: não vê o que foi efetivado depois do início.",
+   "Correta: só o efetivado antes do início.",
+   "Errada: contraditória."
+  ],
+  "r": "MPE AP · 2012",
+  "rc": "Técnico Ministerial (MPE AP)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "MPE AP 2012"
+  ]
+ },
+ {
+  "id": "TEC-BD-2244780",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – tipo macaddr",
+  "q": "O PostgreSQL disponibiliza tipos específicos para armazenar endereços de rede. O tipo de dado utilizado para armazenar o endereço de hardware de uma placa de rede é chamado de",
+  "o": [
+   "inetmask.",
+   "cidr.",
+   "inet.",
+   "eth0.",
+   "macaddr."
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** macaddr guarda endereços MAC. inet guarda IPv4/IPv6 (host) e cidr guarda redes.\n**Por que esta é a resposta:** macaddr.\n**Dica de prova:** macaddr = MAC; inet = IP; cidr = rede.",
+  "x": [
+   "Errada: não existe.",
+   "Errada: cidr guarda redes.",
+   "Errada: inet guarda IPs.",
+   "Errada: não é tipo.",
+   "Correta: macaddr."
+  ],
+  "r": "ARCE · 2012",
+  "rc": "Analista de Regulação (ARCE)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "ARCE 2012"
+  ]
+ },
+ {
+  "id": "TEC-BD-2569343",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – privilégio REFERENCES",
+  "q": "No PostgreSQL, quando da atribuição de privilégios, para criar uma tabela com restrição de chave estrangeira, é necessário possuir, também na tabela com a chave referenciada, o privilégio",
+  "o": [
+   "REFERENCES.",
+   "RULE.",
+   "TRIGGER.",
+   "GRANT OPTION.",
+   "PUBLIC."
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** O privilégio REFERENCES é necessário na tabela referenciada (e nas colunas referenciadas) para criar uma chave estrangeira.\n**Por que esta é a resposta:** REFERENCES.\n**Dica de prova:** FK exige REFERENCES na tabela pai.",
+  "x": [
+   "Correta: REFERENCES.",
+   "Errada: RULE é outro privilégio.",
+   "Errada: TRIGGER permite criar triggers.",
+   "Errada: GRANT OPTION permite repassar privilégios.",
+   "Errada: PUBLIC é um grupo."
+  ],
+  "r": "INFRAERO · 2011",
+  "rc": "Analista Superior III (INFRAERO)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "INFRAERO 2011"
+  ]
+ },
+ {
+  "id": "TEC-BD-2575316",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – SUBSTRING com regex",
+  "q": "Dada a função em PostgreSQL:\n\nsubstring('ABCX454545DEF' from 'A[^0-9]*([0-9]{1,3})')\n\nApós a sua execução, o resultado será:",
+  "o": [
+   "BCX",
+   "45D",
+   "454",
+   "545",
+   "X45"
+  ],
+  "c": 2,
+  "e": "**Entenda o assunto:** O padrão começa em A, passa por não dígitos (BCX) e captura entre parênteses de 1 a 3 dígitos, no máximo: 454. O SUBSTRING devolve só o grupo capturado.\n**Por que esta é a resposta:** 454.\n**Dica de prova:** Devolve o grupo (…), no máximo 3 dígitos.",
+  "x": [
+   "Errada: BCX não é o grupo.",
+   "Errada: D não é dígito.",
+   "Correta: 454.",
+   "Errada: o grupo começa logo após BCX.",
+   "Errada: X não é dígito."
+  ],
+  "r": "INFRAERO · 2011",
+  "rc": "Analista Superior III (INFRAERO)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "INFRAERO 2011"
+  ]
+ },
+ {
+  "id": "TEC-BD-2637436",
+  "m": "ESP",
+  "a": "BD",
+  "s": "PostgreSQL – visão pg_settings",
+  "q": "Na administração do PostgreSQL 9.3, o PostgreSQL contém visões que auxiliam a gerenciar informações sobre os bancos controlados. Dentre elas, a visão pg_settings contém dados sobre",
+  "o": [
+   "os parâmetros run-time do servidor.",
+   "estatísticas das tabelas do servidor.",
+   "os usuários dos bancos de dados.",
+   "a lista de bloqueios impostos.",
+   "a lista das funções presentes no banco de dados."
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** pg_settings expõe os parâmetros de configuração em tempo de execução do servidor, permitindo consultar e alterar valores.\n**Por que esta é a resposta:** Os parâmetros run-time do servidor.\n**Dica de prova:** pg_settings = configuração.",
+  "x": [
+   "Correta: parâmetros de execução.",
+   "Errada: estatísticas ficam em pg_stat_*.",
+   "Errada: usuários ficam em pg_user/pg_roles.",
+   "Errada: bloqueios ficam em pg_locks.",
+   "Errada: funções ficam em pg_proc."
+  ],
+  "r": "TJ AP · 2014",
+  "rc": "Analista Judiciário (TJ AP)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TJ AP 2014"
+  ]
+ },
+ {
+  "id": "TEC-BD-3975943",
+  "m": "ESP",
+  "a": "BD",
+  "s": "NoSQL – banco de grafos",
+  "q": "Considerando uma investigação de fraude fiscal em que a Receita Estadual precisa modelar relações entre empresas, sócios, operações, notas fiscais e intermediários, com consultas profundas de vizinhança e caminhos entre entidades, o tipo de banco NoSQL que atende ao cenário descrito é",
+  "o": [
+   "banco colunar distribuído voltado a agregações massivas, priorizando scans por coluna para métricas.",
+   "banco de grafos com nós, relacionamentos e propriedades, com consultas orientadas a padrões e caminhos.",
+   "banco chave-valor com acesso por chave única, priorizando leitura de valores completos e mantendo registros autônomos.",
+   "banco orientado a documentos com desnormalização hierárquica, mantendo vinculação com acesso controlado.",
+   "cache em memória para respostas de baixa latência, mantendo dados efêmeros com expiração configurável."
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** Bancos de grafos modelam entidades (nós) e relações (arestas) com propriedades e são ideais para consultas de caminhos e vizinhança profunda, como em detecção de fraude.\n**Por que esta é a resposta:** Banco de grafos.\n**Dica de prova:** Relacionamentos e caminhos = grafos.",
+  "x": [
+   "Errada: colunar serve a agregações.",
+   "Correta: grafos.",
+   "Errada: chave-valor não modela relações.",
+   "Errada: documentos não fazem travessias eficientes.",
+   "Errada: cache é efêmero."
+  ],
+  "r": "SEFAZ GO · 2026",
+  "rc": "Auditor Fiscal da Receita Estadual (SEFAZ GO)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "SEFAZ GO 2026"
+  ]
+ },
+ {
+  "id": "TEC-BD-4124245",
+  "m": "ESP",
+  "a": "BD",
+  "s": "Redis – SET com EX",
+  "q": "Uma Secretaria da Fazenda utiliza Redis para armazenar sessões temporárias. Cada sessão deve permanecer disponível por, no máximo, 30 minutos após sua criação, sendo removida automaticamente ao término desse período. Considerando a necessidade de criação atômica da chave já vinculada ao tempo de expiração, o comando Redis adequado é",
+  "o": [
+   "SET sessao:auditor452 \"token_fiscal\" EX 1800",
+   "SETNX sessao:auditor452 \"token fiscal\"",
+   "EXPIRE sessao:auditor452 1800",
+   "SET sessao:auditor452 \"token fiscal\" PX 1800",
+   "PERSIST sessao:auditor452"
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** SET chave valor EX segundos cria a chave e define a expiração em uma só operação atômica. 30 min = 1800 s. PX usa milissegundos (1800 ms = 1,8 s).\n**Por que esta é a resposta:** SET … EX 1800.\n**Dica de prova:** EX = segundos; PX = milissegundos.",
+  "x": [
+   "Correta: SET com EX 1800.",
+   "Errada: SETNX não define expiração.",
+   "Errada: EXPIRE é um comando separado (não atômico com a criação).",
+   "Errada: PX usa milissegundos.",
+   "Errada: PERSIST remove a expiração."
+  ],
+  "r": "SEFAZ CE · 2026",
+  "rc": "Auditor Fiscal da Fazenda Estadual (SEFAZ CE)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "SEFAZ CE 2026"
+  ]
+ },
+ {
+  "id": "TEC-BD-085689",
+  "m": "ESP",
+  "a": "BD",
+  "s": "DW – granularidade",
+  "q": "Ao nível de sumarização dos elementos e de detalhes disponíveis nos dados em um DW dá-se o nome de",
+  "o": [
+   "relacionamento.",
+   "capacidade.",
+   "granularidade.",
+   "integridade.",
+   "arquitetura."
+  ],
+  "c": 2,
+  "e": "**Entenda o assunto:** Granularidade é o nível de detalhe dos dados no DW: quanto mais detalhe, menor (mais baixa) a granularidade; quanto mais sumarizado, maior.\n**Por que esta é a resposta:** Granularidade.\n**Dica de prova:** Mais detalhe = granularidade mais baixa.",
+  "x": [
+   "Errada: não é o termo.",
+   "Errada: não é o termo.",
+   "Correta: granularidade.",
+   "Errada: integridade é consistência.",
+   "Errada: não é o termo."
+  ],
+  "r": "TRT 1 · 2011",
+  "rc": "Analista Judiciário (TRT 1ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 1 2011"
+  ]
+ },
+ {
+  "id": "TEC-BD-090258",
+  "m": "ESP",
+  "a": "BD",
+  "s": "BI – consultas ad hoc",
+  "q": "Em Business Intelligence (BI), as consultas de dados que NÃO estão disponíveis em relatórios periódicos, ou seja, consultas criadas sob demanda especificamente para um conteúdo, layout ou cálculo, agilizando ou facilitando a tomada de decisão, são chamadas de consultas",
+  "o": [
+   "evolutivas.",
+   "multidimensionais.",
+   "single shot.",
+   "data mining.",
+   "ad hoc."
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** Consultas ad hoc são criadas sob demanda pelo usuário, fora dos relatórios fixos.\n**Por que esta é a resposta:** ad hoc.\n**Dica de prova:** Ad hoc = sob demanda.",
+  "x": [
+   "Errada: não é o termo.",
+   "Errada: multidimensional descreve o modelo.",
+   "Errada: não é o termo.",
+   "Errada: data mining descobre padrões.",
+   "Correta: ad hoc."
+  ],
+  "r": "TST · 2012",
+  "rc": "Analista Judiciário (TST)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TST 2012"
+  ]
+ },
+ {
+  "id": "TEC-BD-186478",
+  "m": "ESP",
+  "a": "BD",
+  "s": "DW – ODS",
+  "q": "No âmbito dos DWs, representa um armazenamento intermediário que facilita a integração dos dados de ambiente operativo antes da sua atualização no DW. Trata-se de",
+  "o": [
+   "ODS.",
+   "ETL.",
+   "Data Mart.",
+   "Star Schema.",
+   "Fact Table."
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** O ODS (Operational Data Store) é um repositório intermediário que integra dados operacionais antes da carga no DW.\n**Por que esta é a resposta:** ODS.\n**Dica de prova:** ODS = área intermediária de integração.",
+  "x": [
+   "Correta: ODS.",
+   "Errada: ETL é o processo.",
+   "Errada: Data Mart é um subconjunto do DW.",
+   "Errada: star schema é um modelo.",
+   "Errada: fato é uma tabela do modelo."
+  ],
+  "r": "TRT 11 · 2012",
+  "rc": "Técnico Judiciário (TRT 11ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 11 2012"
+  ]
+ },
+ {
+  "id": "TEC-BD-262223",
+  "m": "ESP",
+  "a": "BD",
+  "s": "DW – repositório de dados tratados",
+  "q": "Os dados de sistemas OLAP se baseiam nas informações contidas nos diversos softwares da empresa (ERPs, planilhas, arquivos texto, XML etc.). Estes sistemas possuem uma camada com os dados originais e outra com os dados tratados (um gigantesco repositório de dados sobre assuntos diversos, preparados para serem consultados por um sistema OLAP), que chamamos de",
+  "o": [
+   "Data Mining.",
+   "Online Transactional Database.",
+   "Data Mart.",
+   "Datawarehouse.",
+   "Big Data."
+  ],
+  "c": 3,
+  "e": "**Entenda o assunto:** O repositório central de dados tratados e integrados, preparado para consulta analítica (OLAP), é o Data Warehouse.\n**Por que esta é a resposta:** Data Warehouse.\n**Dica de prova:** DW = repositório integrado para OLAP.",
+  "x": [
+   "Errada: Data Mining é a mineração.",
+   "Errada: não é o termo.",
+   "Errada: Data Mart é um subconjunto departamental.",
+   "Correta: Data Warehouse.",
+   "Errada: Big Data é outro conceito."
+  ],
+  "r": "TRE RR · 2015",
+  "rc": "Analista Judiciário (TRE RR)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRE RR 2015"
+  ]
+ },
+ {
+  "id": "TEC-BD-289784",
+  "m": "ESP",
+  "a": "BD",
+  "s": "DW – merge-purge",
+  "q": "Os dados a serem armazenados em um DW devem ser transformados e limpos antes de serem carregados. Considere várias listas de endereços, coletadas de várias origens, com endereços duplicados que precisam ser eliminados durante a unificação das listas. Esta operação é denominada",
+  "o": [
+   "householding.",
+   "drill-down.",
+   "OLAP.",
+   "limpeza orientada à coluna.",
+   "merge-purge."
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** Merge-purge é a operação de unir listas de várias origens e eliminar os registros duplicados.\n**Por que esta é a resposta:** merge-purge.\n**Dica de prova:** Merge-purge = unir e eliminar duplicatas.",
+  "x": [
+   "Errada: householding agrupa por domicílio.",
+   "Errada: drill-down detalha dados.",
+   "Errada: OLAP é análise.",
+   "Errada: não é o termo.",
+   "Correta: merge-purge."
+  ],
+  "r": "MPE PB · 2015",
+  "rc": "Analista Ministerial (MPE PB)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "MPE PB 2015"
+  ]
+ },
+ {
+  "id": "TEC-BD-292635",
+  "m": "ESP",
+  "a": "BD",
+  "s": "DW – Data Mart",
+  "q": "Um técnico de TI precisa utilizar um subconjunto de dados de um DW direcionado à área administrativa de um Tribunal. Esses dados serão armazenados em um banco de dados modelado multidimensionalmente, criado capturando dados diretamente de sistemas transacionais, buscando as informações relevantes para os processos da área administrativa. Esse banco será um",
+  "o": [
+   "OLAP.",
+   "MOLAP.",
+   "Data Mining.",
+   "Big Data.",
+   "Data Mart."
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** Um Data Mart é um subconjunto departamental do DW, modelado de forma multidimensional para uma área específica.\n**Por que esta é a resposta:** Data Mart.\n**Dica de prova:** Data Mart = DW departamental.",
+  "x": [
+   "Errada: OLAP é a análise.",
+   "Errada: MOLAP é uma arquitetura de armazenamento.",
+   "Errada: Data Mining descobre padrões.",
+   "Errada: Big Data é outro conceito.",
+   "Correta: Data Mart."
+  ],
+  "r": "TRT 3 · 2015",
+  "rc": "Técnico Judiciário (TRT 3ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 3 2015"
+  ]
+ },
+ {
+  "id": "TEC-BD-532342",
+  "m": "ESP",
+  "a": "BD",
+  "s": "DW × OLTP – características",
+  "q": "NÃO se trata, comparativamente ao OLTP, de uma característica de um data warehouse:",
+  "o": [
+   "organização dos dados por assunto.",
+   "natureza dinâmica dos dados, permitindo atualizações contínuas.",
+   "conteúdo composto de dados históricos, sumariados e integrados.",
+   "disponibilizar suporte para a tecnologia de data mining.",
+   "possibilitar processamento mais eficiente e apresentação de dados focada na tomada de decisão."
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** O DW é não volátil: depois de carregados, os dados não são alterados continuamente. Atualizações contínuas são típicas do OLTP.\n**Por que esta é a resposta:** Atualizações contínuas não são do DW.\n**Dica de prova:** DW = não volátil.",
+  "x": [
+   "Errada: é característica do DW.",
+   "Correta (não é do DW): dados dinâmicos e atualizações contínuas.",
+   "Errada: é característica do DW.",
+   "Errada: o DW dá suporte a data mining.",
+   "Errada: é característica do DW."
+  ],
+  "r": "TRT 23 · 2011",
+  "rc": "Técnico Judiciário (TRT 23ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 23 2011"
+  ]
+ },
+ {
+  "id": "TEC-BD-606737",
+  "m": "ESP",
+  "a": "BD",
+  "s": "DW – característica fundamental",
+  "q": "Uma das características fundamentais de um ambiente de data warehouse está em",
+  "o": [
+   "servir como substituto aos bancos de dados operacionais de uma empresa, na eventualidade de problemas com tais bancos.",
+   "ser de utilização exclusiva da área de aplicações financeiras das empresas.",
+   "proporcionar um ambiente que permita realizar análise dos negócios de uma empresa com base nos dados por ela armazenados.",
+   "ser de uso prioritário de funcionários responsáveis pela área de telemarketing das empresas.",
+   "armazenar apenas os dados mais atuais (máximo de 3 meses de criação), independentemente da área de atuação."
+  ],
+  "c": 2,
+  "e": "**Entenda o assunto:** O DW existe para apoiar a análise do negócio e a decisão, integrando dados históricos. Não substitui os bancos operacionais.\n**Por que esta é a resposta:** Permitir análise dos negócios com base nos dados armazenados.\n**Dica de prova:** DW = apoio à decisão.",
+  "x": [
+   "Errada: não substitui os operacionais.",
+   "Errada: serve a várias áreas.",
+   "Correta: apoio à análise dos negócios.",
+   "Errada: não é exclusivo de telemarketing.",
+   "Errada: guarda dados históricos."
+  ],
+  "r": "DPE AM · 2018",
+  "rc": "Analista em Gestão (DPE AM)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "DPE AM 2018"
+  ]
+ },
+ {
+  "id": "TEC-BD-719947",
+  "m": "ESP",
+  "a": "BD",
+  "s": "BI – tipos de análise",
+  "q": "As aplicações de Business Intelligence se utilizam de dados multidimensionais, armazenados em Data Warehouse, para gerar visões de negócios baseados em análises",
+  "o": [
+   "descritivas, diagnósticas, preditivas e prescritivas.",
+   "prescritivas, preditivas e diagnósticas, apenas.",
+   "preditivas, prescritivas e descritivas, apenas.",
+   "diagnósticas, descritivas e preditivas, apenas.",
+   "descritivas, diagnósticas e prescritivas, apenas."
+  ],
+  "c": 3,
+  "e": "**Entenda o assunto:** A banca considerou as análises descritivas (o que aconteceu), diagnósticas (por quê) e preditivas (o que vai acontecer) como as típicas do BI com DW.\n**Por que esta é a resposta:** Diagnósticas, descritivas e preditivas.\n**Dica de prova:** Descritiva, diagnóstica e preditiva.",
+  "x": [
+   "Errada: a banca não incluiu as quatro.",
+   "Errada: não inclui as descritivas.",
+   "Errada: inclui prescritivas e omite diagnósticas.",
+   "Correta: diagnósticas, descritivas e preditivas.",
+   "Errada: omite as preditivas."
+  ],
+  "r": "SEF SC · 2018",
+  "rc": "Auditor Fiscal da Receita Estadual (SEF SC)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "SEF SC 2018"
+  ]
+ },
+ {
+  "id": "TEC-BD-2820183",
+  "m": "ESP",
+  "a": "BD",
+  "s": "DW – Data Marts",
+  "q": "O Tribunal de Justiça pretende executar análises em subconjuntos de um grande conjunto de dados armazenados em um data warehouse. Para simplificar e agilizar as análises, um Analista implementou partes ou segmentos menores desse data warehouse, que são chamados de",
+  "o": [
+   "star schemas.",
+   "data lakes.",
+   "snow flakes.",
+   "oltps.",
+   "data marts."
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** Data marts são subconjuntos do DW voltados a uma área ou assunto, para análises mais simples e rápidas.\n**Por que esta é a resposta:** Data marts.\n**Dica de prova:** Data mart = fatia do DW.",
+  "x": [
+   "Errada: star schema é um modelo.",
+   "Errada: data lake guarda dados brutos.",
+   "Errada: snowflake é um modelo.",
+   "Errada: OLTP é transacional.",
+   "Correta: data marts."
+  ],
+  "r": "TJ BA · 2023",
+  "rc": "Analista Judiciário (TJ BA)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TJ BA 2023"
+  ]
+ },
+ {
+  "id": "TEC-BD-090257",
+  "m": "ESP",
+  "a": "BD",
+  "s": "DW – fases do ETL",
+  "q": "O processo de ETL em um Data Warehouse possui várias fases. Em uma destas fases é efetuada a",
+  "o": [
+   "extração dos dados dos sistemas de origem.",
+   "introdução de novos produtos no mercado.",
+   "validação das interfaces de usuário.",
+   "criação de diagramas estáticos e comportamentais das classes e atributos.",
+   "definição dos custos e prazos."
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** ETL = Extract, Transform, Load: extrair os dados das origens, transformar (limpar/padronizar) e carregar no DW.\n**Por que esta é a resposta:** Extração dos dados dos sistemas de origem.\n**Dica de prova:** ETL: extrair, transformar, carregar.",
+  "x": [
+   "Correta: extração.",
+   "Errada: não é do ETL.",
+   "Errada: não é do ETL.",
+   "Errada: é de modelagem de software.",
+   "Errada: é de gestão de projetos."
+  ],
+  "r": "TST · 2012",
+  "rc": "Analista Judiciário (TST)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TST 2012"
+  ]
+ },
+ {
+  "id": "TEC-BD-292634",
+  "m": "ESP",
+  "a": "BD",
+  "s": "Modelagem multidimensional – fato",
+  "q": "A modelagem multidimensional é usada para sumarizar e reestruturar dados e apresentá-los em visões que suportem a análise dos valores. Um modelo multidimensional é formado por dimensões e por uma coleção de itens de dados composta de dados de medidas e de contexto, denominada",
+  "o": [
+   "slice.",
+   "fato.",
+   "versão.",
+   "schema.",
+   "pivot."
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** O fato reúne as medidas (valores numéricos) e as chaves das dimensões que dão contexto.\n**Por que esta é a resposta:** Fato.\n**Dica de prova:** Fato = medidas + chaves das dimensões.",
+  "x": [
+   "Errada: slice é fatiamento.",
+   "Correta: fato.",
+   "Errada: não é o termo.",
+   "Errada: schema é a estrutura.",
+   "Errada: pivot é rotação."
+  ],
+  "r": "TRT 3 · 2015",
+  "rc": "Técnico Judiciário (TRT 3ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 3 2015"
+  ]
+ },
+ {
+  "id": "TEC-BD-348477",
+  "m": "ESP",
+  "a": "BD",
+  "s": "DW – processo ETL",
+  "q": "Quando uma empresa utiliza Data Warehouse (DW) é necessário carregá-lo para permitir a análise comercial. Para isso, os dados de um ou mais sistemas devem ser extraídos e copiados para o DW em um processo conhecido como",
+  "o": [
+   "ERP.",
+   "BI.",
+   "CRM.",
+   "ETL.",
+   "Data Mart."
+  ],
+  "c": 3,
+  "e": "**Entenda o assunto:** O processo que extrai, transforma e carrega os dados no DW é o ETL.\n**Por que esta é a resposta:** ETL.\n**Dica de prova:** ETL = carga do DW.",
+  "x": [
+   "Errada: ERP é sistema de gestão.",
+   "Errada: BI é a análise.",
+   "Errada: CRM é relacionamento com cliente.",
+   "Correta: ETL.",
+   "Errada: Data Mart é um subconjunto do DW."
+  ],
+  "r": "TRT 14 · 2016",
+  "rc": "Técnico Judiciário (TRT 14ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 14 2016"
+  ]
+ },
+ {
+  "id": "TEC-BD-378169",
+  "m": "ESP",
+  "a": "BD",
+  "s": "DW – ETL na formação",
+  "q": "Um processo importante na formação de um data warehouse é a obtenção dos dados de uma ou mais bases de origem. Deve ser rigoroso para evitar a deformação e/ou a perda dos dados quando passados da fonte original para o destino. Trata-se de",
+  "o": [
+   "MINING.",
+   "DATA MART.",
+   "MOLAP.",
+   "STAR.",
+   "ETL."
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** A extração, transformação e carga (ETL) leva os dados das origens ao DW e precisa ser rigorosa para preservar sua qualidade.\n**Por que esta é a resposta:** ETL.\n**Dica de prova:** ETL = origem → DW.",
+  "x": [
+   "Errada: mining é mineração.",
+   "Errada: Data Mart é um subconjunto do DW.",
+   "Errada: MOLAP é arquitetura OLAP.",
+   "Errada: star é um esquema.",
+   "Correta: ETL."
+  ],
+  "r": "TRE PE · 2011",
+  "rc": "Analista Judiciário (TRE PE)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRE PE 2011"
+  ]
+ },
+ {
+  "id": "TEC-BD-411917",
+  "m": "ESP",
+  "a": "BD",
+  "s": "Modelo dimensional – características",
+  "q": "O modelo dimensional utilizado na modelagem de data warehouse tem como característica:",
+  "o": [
+   "Todas as tabelas dimensão de um mesmo modelo devem possuir o mesmo número de atributos.",
+   "A tabela fato possui pelo menos 4 atributos numéricos, além das chaves estrangeiras.",
+   "Poder ter quantas tabelas dimensionais, quantas forem necessárias para representar o negócio sob análise.",
+   "As tabelas dimensão não necessitam ter atributos que sirvam como chave primária.",
+   "A cardinalidade de relacionamento da tabela fato para as tabelas dimensão é de um para um."
+  ],
+  "c": 2,
+  "e": "**Entenda o assunto:** Não há limite fixo de dimensões: usa-se quantas forem necessárias. As dimensões têm chave primária, a fato liga-se a elas em muitos-para-um.\n**Por que esta é a resposta:** Pode ter quantas dimensões forem necessárias.\n**Dica de prova:** Dimensões: quantas o negócio exigir.",
+  "x": [
+   "Errada: não precisam ter o mesmo número de atributos.",
+   "Errada: não há número mínimo de medidas.",
+   "Correta: quantas dimensões forem necessárias.",
+   "Errada: dimensões têm chave primária.",
+   "Errada: a relação é muitos para um."
+  ],
+  "r": "Pref Teresina · 2016",
+  "rc": "Analista Tecnológico (Pref Teresina)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "Pref Teresina 2016"
+  ]
+ },
+ {
+  "id": "TEC-BD-487585",
+  "m": "ESP",
+  "a": "BD",
+  "s": "DW – fato de cesta de mercado",
+  "q": "Na modelagem dimensional de um data warehouse voltado para vendas, o tipo de tabela fato que inclui pares de produtos adquiridos em uma mesma compra recebe a denominação de",
+  "o": [
+   "cesta de mercado.",
+   "tabela de degeneração.",
+   "data mart.",
+   "outrigger.",
+   "pacote de integralização."
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** A tabela fato de cesta de mercado (market basket) registra produtos comprados juntos em uma mesma compra, para análise de afinidade.\n**Por que esta é a resposta:** Cesta de mercado.\n**Dica de prova:** Market basket = produtos comprados juntos.",
+  "x": [
+   "Correta: cesta de mercado.",
+   "Errada: dimensão degenerada é outro conceito.",
+   "Errada: Data Mart é um subconjunto do DW.",
+   "Errada: outrigger é dimensão ligada a outra dimensão.",
+   "Errada: não é termo."
+  ],
+  "r": "MPE MA · 2013",
+  "rc": "Analista Ministerial (MPE MA)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "MPE MA 2013"
+  ]
+ },
+ {
+  "id": "TEC-BD-487613",
+  "m": "ESP",
+  "a": "BD",
+  "s": "DW – snowflaking",
+  "q": "Na modelagem de um data warehouse, pode ser feito o snowflaking, que significa",
+  "o": [
+   "criptografar as tabelas fato e dimensão.",
+   "normalizar as tabelas dimensão.",
+   "excluir atributos do tipo binário.",
+   "indexar as tabelas dimensão por todos seus atributos.",
+   "duplicar a tabela fato."
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** Snowflaking é normalizar as dimensões, decompondo-as em tabelas ligadas, o que forma o esquema floco de neve.\n**Por que esta é a resposta:** Normalizar as tabelas dimensão.\n**Dica de prova:** Snowflake = dimensões normalizadas.",
+  "x": [
+   "Errada: não é criptografia.",
+   "Correta: normalizar dimensões.",
+   "Errada: não é exclusão de atributos.",
+   "Errada: não é indexação.",
+   "Errada: não duplica a fato."
+  ],
+  "r": "MPE MA · 2013",
+  "rc": "Analista Ministerial (MPE MA)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "MPE MA 2013"
+  ]
+ },
+ {
+  "id": "TEC-BD-529576",
+  "m": "ESP",
+  "a": "BD",
+  "s": "Modelo estrela – estrutura",
+  "q": "O modelo estrela, como estrutura básica de um modelo de dados multidimensional, possui uma configuração típica composta de uma entidade central",
+  "o": [
+   "mining e um conjunto de entidades fatos.",
+   "mining e um conjunto de entidades dimensões.",
+   "mining e um conjunto de entidades roll-up.",
+   "dimensão e um conjunto de entidades fatos.",
+   "fato e um conjunto de entidades dimensões."
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** No esquema estrela, a tabela fato fica no centro, cercada pelas tabelas de dimensão.\n**Por que esta é a resposta:** Fato no centro e dimensões ao redor.\n**Dica de prova:** Estrela: fato no centro.",
+  "x": [
+   "Errada: mining não é entidade.",
+   "Errada: mining não é entidade.",
+   "Errada: mining não é entidade.",
+   "Errada: inverte os papéis.",
+   "Correta: fato e dimensões."
+  ],
+  "r": "TRT 19 · 2011",
+  "rc": "Analista Judiciário (TRT 19ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 19 2011"
+  ]
+ },
+ {
+  "id": "TEC-BD-543933",
+  "m": "ESP",
+  "a": "BD",
+  "s": "ETL – ordem das fases",
+  "q": "O processo de ETL é composto por algumas fases, identificadas como entregar, limpar, extrair e preparar. A ordem correta para a execução dessas fases é",
+  "o": [
+   "limpar, preparar, extrair e entregar.",
+   "preparar, limpar, entregar e extrair.",
+   "entregar, preparar, limpar e extrair.",
+   "entregar, extrair, limpar e preparar.",
+   "extrair, limpar, preparar e entregar."
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** A ordem do processo é extrair os dados, limpá-los, prepará-los (conformar) e, por fim, entregá-los (carregar) ao DW.\n**Por que esta é a resposta:** Extrair, limpar, preparar e entregar.\n**Dica de prova:** Extrair → limpar → preparar → entregar.",
+  "x": [
+   "Errada: começa por limpar.",
+   "Errada: começa por preparar.",
+   "Errada: começa por entregar.",
+   "Errada: começa por entregar.",
+   "Correta: extrair, limpar, preparar e entregar."
+  ],
+  "r": "DPE RS · 2017",
+  "rc": "Analista (DPE RS)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "DPE RS 2017"
+  ]
+ },
+ {
+  "id": "TEC-BD-648137",
+  "m": "ESP",
+  "a": "BD",
+  "s": "DW – esquema estrela",
+  "q": "Um Analista trabalha em um DW que utiliza no centro do modelo uma única tabela que armazena as métricas e as chaves para as tabelas ao seu redor, que descrevem os dados da tabela central. O esquema de modelagem utilizado, a denominação da tabela central e a das tabelas periféricas são, respectivamente,",
+  "o": [
+   "floco de neve, base, granulares.",
+   "estrela, fato, dimensões.",
+   "constelação, fato, granulares.",
+   "atomic, base, branches.",
+   "anel, base, dimensões."
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** Esquema estrela: uma tabela fato central (métricas e chaves) cercada por tabelas de dimensão.\n**Por que esta é a resposta:** Estrela, fato, dimensões.\n**Dica de prova:** Estrela = fato + dimensões.",
+  "x": [
+   "Errada: floco de neve normaliza as dimensões.",
+   "Correta: estrela, fato, dimensões.",
+   "Errada: constelação tem várias fatos.",
+   "Errada: não são os termos.",
+   "Errada: não existe esquema em anel."
+  ],
+  "r": "SABESP · 2018",
+  "rc": "Analista de Gestão (SABESP)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "SABESP 2018"
+  ]
+ },
+ {
+  "id": "TEC-BD-660166",
+  "m": "ESP",
+  "a": "BD",
+  "s": "DW – processo ETL",
+  "q": "Para extrair dados de fontes heterogêneas que alimentarão um Data Warehouse de forma homogênea e concisa, servindo de base para relatórios e gráficos que apoiem as decisões da gerência, deve-se utilizar um processo conhecido como",
+  "o": [
+   "OLAP.",
+   "Data Mart.",
+   "ETL.",
+   "OLTP.",
+   "Data Mining."
+  ],
+  "c": 2,
+  "e": "**Entenda o assunto:** ETL extrai dados de fontes heterogêneas, transforma-os e os carrega de forma homogênea no DW.\n**Por que esta é a resposta:** ETL.\n**Dica de prova:** ETL integra fontes heterogêneas.",
+  "x": [
+   "Errada: OLAP é a análise.",
+   "Errada: Data Mart é subconjunto do DW.",
+   "Correta: ETL.",
+   "Errada: OLTP é transacional.",
+   "Errada: Data Mining descobre padrões."
+  ],
+  "r": "Pref São Luís · 2018",
+  "rc": "Auditor Fiscal de Tributos (Pref São Luís)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "Pref São Luís 2018"
+  ]
+ },
+ {
+  "id": "TEC-BD-674690",
+  "m": "ESP",
+  "a": "BD",
+  "s": "Modelagem dimensional – tabelas dimensão e fato",
+  "q": "Considerando a teoria da modelagem dimensional, composta por tabelas dimensão e tabela fato, utilizada em data warehouses,",
+  "o": [
+   "todas as tabelas dimensão devem possuir o mesmo número de atributos.",
+   "o grau de relacionamento da tabela fato para as tabelas dimensão é de muitos para muitos.",
+   "a tabela fato não deve possuir atributos do tipo numérico.",
+   "não há relacionamento entre as tabelas dimensão e a tabela fato.",
+   "não há limitação quanto ao número de tabelas dimensão."
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** O modelo dimensional não limita o número de dimensões. A fato tem medidas numéricas e se liga às dimensões por chaves estrangeiras (relação muitos-para-um).\n**Por que esta é a resposta:** Não há limitação quanto ao número de dimensões.\n**Dica de prova:** Dimensões: sem limite fixo.",
+  "x": [
+   "Errada: cada dimensão tem seus atributos.",
+   "Errada: é muitos para um.",
+   "Errada: a fato guarda medidas numéricas.",
+   "Errada: a fato se liga às dimensões.",
+   "Correta: sem limite de dimensões."
+  ],
+  "r": "TCE RS · 2018",
+  "rc": "Auditor Público Externo (TCE RS)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TCE RS 2018"
+  ]
+ },
+ {
+  "id": "TEC-BD-2160561",
+  "m": "ESP",
+  "a": "BD",
+  "s": "DW – star e snowflake",
+  "q": "Na modelagem multidimensional de um Data Warehouse, há dois modelos mais utilizados. O primeiro é um schema em que só estão a tabela fato e as tabelas de dimensões a ela relacionadas, sem normalização, com poucas junções e menos redundância de dados a tratar. O segundo é um schema em que a tabela fato e as dimensões, e também as subdimensões normalizadas, formam uma estrutura em ramificações. Esses dois modelos são, correta e respectivamente, os schemas",
+  "o": [
+   "non-hierarchical tree e hierarchical tree.",
+   "top-down clustered e bottom-up clustered.",
+   "star e snowflake.",
+   "bottom-up clustered e top-down clustered.",
+   "snowflake e star."
+  ],
+  "c": 2,
+  "e": "**Entenda o assunto:** O star schema não normaliza as dimensões (poucas junções). O snowflake normaliza as dimensões em subtabelas.\n**Por que esta é a resposta:** Star e snowflake.\n**Dica de prova:** Star = simples; snowflake = normalizado.",
+  "x": [
+   "Errada: não são schemas.",
+   "Errada: não são schemas.",
+   "Correta: star e snowflake.",
+   "Errada: não são schemas.",
+   "Errada: inverte a ordem."
+  ],
+  "r": "TRT 22 · 2022",
+  "rc": "Técnico Judiciário (TRT 22ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 22 2022"
+  ]
+ },
+ {
+  "id": "TEC-BD-2637459",
+  "m": "ESP",
+  "a": "BD",
+  "s": "DW – modelagem dimensional",
+  "q": "Os sistemas de Data Warehouse utilizam um modelo de dados diferente dos bancos de dados tradicionais, que proporciona ganhos de desempenho nas consultas. Esse modelo é conhecido como modelagem",
+  "o": [
+   "dinâmica.",
+   "dimensional.",
+   "fixa.",
+   "online.",
+   "transacional."
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** O DW usa a modelagem dimensional (fatos e dimensões), otimizada para consultas analíticas.\n**Por que esta é a resposta:** Dimensional.\n**Dica de prova:** DW = dimensional; OLTP = transacional.",
+  "x": [
+   "Errada: não é o termo.",
+   "Correta: dimensional.",
+   "Errada: não é o termo.",
+   "Errada: não é o termo.",
+   "Errada: é a dos bancos tradicionais."
+  ],
+  "r": "TJ AP · 2014",
+  "rc": "Analista Judiciário (TJ AP)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TJ AP 2014"
+  ]
+ },
+ {
+  "id": "TEC-BD-2822423",
+  "m": "ESP",
+  "a": "BD",
+  "s": "ETL – extração por consulta",
+  "q": "Um Auditor deseja extrair apenas dados necessários que estão armazenados em tabelas de um banco de dados relacional. A técnica de extração de dados em ETL recomendada, nesse caso, é a extração",
+  "o": [
+   "de logs.",
+   "por consulta direta (querying).",
+   "por APIs.",
+   "por replicação.",
+   "de arquivos (from files)."
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** Para extrair só parte dos dados de tabelas relacionais, a técnica mais direta é consultá-las com SQL (querying).\n**Por que esta é a resposta:** Por consulta direta (querying).\n**Dica de prova:** Dados seletivos em SGBD = consulta.",
+  "x": [
+   "Errada: logs registram eventos.",
+   "Correta: consulta direta.",
+   "Errada: APIs são para serviços.",
+   "Errada: replicação copia tudo.",
+   "Errada: não são arquivos."
+  ],
+  "r": "TJ BA · 2023",
+  "rc": "Analista Judiciário (TJ BA)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TJ BA 2023"
+  ]
+ },
+ {
+  "id": "TEC-BD-3204283",
+  "m": "ESP",
+  "a": "BD",
+  "s": "OLAP – conceito",
+  "q": "O OLAP (Online Analytical Processing) é",
+  "o": [
+   "um software de chatbot projetado para interagir com usuários e fornecer informações ou assistência.",
+   "uma tecnologia de armazenamento de dados que permite análise multidimensional rápida e flexível.",
+   "uma técnica de mineração de dados usada para descobrir padrões e tendências em grandes conjuntos de dados.",
+   "um tipo de automação de processos que utiliza robôs para executar tarefas repetitivas.",
+   "uma linguagem de programação amplamente utilizada para análise de dados e modelos preditivos."
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** OLAP permite analisar dados multidimensionais (cubos) de forma rápida e flexível, com operações como drill-down, roll-up, slice e dice.\n**Por que esta é a resposta:** Tecnologia para análise multidimensional rápida e flexível.\n**Dica de prova:** OLAP = análise multidimensional.",
+  "x": [
+   "Errada: não é chatbot.",
+   "Correta: análise multidimensional.",
+   "Errada: é mineração de dados.",
+   "Errada: é RPA.",
+   "Errada: não é linguagem."
+  ],
+  "r": "BAHIAGÁS · 2024",
+  "rc": "Analista de Processos Organizacionais (BAHIAGÁS)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "BAHIAGÁS 2024"
+  ]
+ },
+ {
+  "id": "TEC-BD-3863430",
+  "m": "ESP",
+  "a": "BD",
+  "s": "ETL – etapa de transformação",
+  "q": "Considerando um pipeline diário que consolida arquivos CSV/JSON de sistemas legados para relatórios de arrecadação e utiliza Pandas para padronizar datas, normalizar códigos e agregar valores, a etapa que caracteriza corretamente a transformação no processo ETL é",
+  "o": [
+   "extrair incrementalmente dos sistemas transacionais por conectores de origem.",
+   "padronizar tipos, corrigir chaves de referência e agregar por contribuinte antes da carga final.",
+   "ler CSV/JSON e armazenar os arquivos brutos em diretório central sem alterações.",
+   "replicar dados brutos no data lake para retenção histórica e auditoria.",
+   "persistir os dados consolidados em banco analítico para consumo de BI."
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** A transformação limpa, padroniza e agrega os dados (tipos, chaves, regras) antes da carga. As demais opções são extração ou carga.\n**Por que esta é a resposta:** Padronizar, corrigir chaves e agregar antes da carga.\n**Dica de prova:** T = limpar, padronizar, agregar.",
+  "x": [
+   "Errada: é extração.",
+   "Correta: transformação.",
+   "Errada: é extração/ingestão bruta.",
+   "Errada: é ingestão/retenção.",
+   "Errada: é carga."
+  ],
+  "r": "SEFAZ MT · 2026",
+  "rc": "Fiscal de Tributos Estaduais (SEFAZ MT)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "SEFAZ MT 2026"
+  ]
+ },
+ {
+  "id": "TEC-BD-3975952",
+  "m": "ESP",
+  "a": "BD",
+  "s": "OLAP – drill-down",
+  "q": "Uma Secretaria Estadual analisa o ICMS por contribuinte, período fiscal e região, e precisa permitir aos auditores comparar no menor tempo possível valores consolidados e detalhados entre níveis temporais (ano → mês → dia). A operação de OLAP que atende ao requisito é a",
+  "o": [
+   "utilização de roll-up na dimensão região, agregando de postos fiscais para o nível estadual.",
+   "criação de visão materializada relacional, substituindo navegação multidimensional por SQL agregado.",
+   "execução de drill-down na dimensão tempo, navegando de agregações anuais para mensais e diárias.",
+   "aplicação de slice na dimensão contribuinte, parametrizando o cubo a um único CNPJ para inspeção individual.",
+   "realização de dice aplicando filtros simultâneos de período e tipo de operação, preservando a granularidade."
+  ],
+  "c": 2,
+  "e": "**Entenda o assunto:** Drill-down desce na hierarquia para mais detalhe (ano → mês → dia). Roll-up faz o caminho inverso; slice e dice filtram.\n**Por que esta é a resposta:** Drill-down na dimensão tempo.\n**Dica de prova:** Drill-down = mais detalhe.",
+  "x": [
+   "Errada: roll-up e dimensão região, não tempo.",
+   "Errada: não é operação OLAP.",
+   "Correta: drill-down na dimensão tempo.",
+   "Errada: slice fixa um valor.",
+   "Errada: dice filtra, não navega níveis."
+  ],
+  "r": "SEFAZ GO · 2026",
+  "rc": "Auditor Fiscal da Receita Estadual (SEFAZ GO)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "SEFAZ GO 2026"
+  ]
+ },
+ {
+  "id": "TEC-BD-090256",
+  "m": "ESP",
+  "a": "BD",
+  "s": "OLAP – slice and dice",
+  "q": "Na arquitetura OLAP, o módulo responsável por girar o cubo ou mesmo trocar linhas por colunas de modo a facilitar o entendimento do usuário para a análise da informação é chamado de",
+  "o": [
+   "drill up.",
+   "slice and dice.",
+   "drill through.",
+   "virtual dim.",
+   "relational access."
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** Slice and dice permite cortar o cubo e girar/trocar eixos (linhas por colunas), mudando a perspectiva da análise.\n**Por que esta é a resposta:** Slice and dice.\n**Dica de prova:** Slice/dice: cortar e girar o cubo.",
+  "x": [
+   "Errada: drill up resume em nível mais alto.",
+   "Correta: slice and dice.",
+   "Errada: drill through vai ao dado detalhado de origem.",
+   "Errada: não é módulo OLAP.",
+   "Errada: não é operação."
+  ],
+  "r": "TST · 2012",
+  "rc": "Analista Judiciário (TST)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TST 2012"
+  ]
+ },
+ {
+  "id": "TEC-BD-098108",
+  "m": "ESP",
+  "a": "BD",
+  "s": "OLAP – drill down",
+  "q": "Uma das operações básicas de OLAP que ocorre quando é aumentado o nível de detalhe da informação é:",
+  "o": [
+   "slice and dice.",
+   "drill across.",
+   "roll up.",
+   "drill through.",
+   "drill down."
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** Drill down desce na hierarquia, aumentando o detalhe (ex.: ano → mês → dia). Roll up faz o inverso.\n**Por que esta é a resposta:** Drill down.\n**Dica de prova:** Drill down = mais detalhe.",
+  "x": [
+   "Errada: slice and dice corta o cubo.",
+   "Errada: drill across navega entre cubos.",
+   "Errada: roll up resume.",
+   "Errada: drill through vai ao dado de origem.",
+   "Correta: drill down."
+  ],
+  "r": "TRE AP · 2011",
+  "rc": "Analista Judiciário (TRE AP)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRE AP 2011"
+  ]
+ },
+ {
+  "id": "TEC-BD-182996",
+  "m": "ESP",
+  "a": "BD",
+  "s": "OLTP × OLAP",
+  "q": "Em uma comparação entre bancos OLTP (Online Transaction Processing) e OLAP (Online Analytical Processing), para os bancos OLAP",
+  "o": [
+   "não é necessário um grande espaço de armazenamento, pois as informações são buscadas em tempo real.",
+   "as operações podem levar horas para serem executadas para certas queries.",
+   "as operações de INSERT e UPDATE são efetuadas somente pelos usuários finais.",
+   "o principal objetivo é rodar e controlar tarefas básicas de regras de negócio.",
+   "os dados são obtidos ad hoc, ou seja, sempre que um relatório é requisitado, os bancos OLTP são acessados dinamicamente."
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** Consultas analíticas sobre grandes volumes históricos podem levar muito tempo (até horas). OLAP precisa de muito espaço e não faz INSERT/UPDATE pelo usuário final.\n**Por que esta é a resposta:** Certas consultas podem levar horas.\n**Dica de prova:** OLAP: consultas pesadas, leitura.",
+  "x": [
+   "Errada: exige grande armazenamento.",
+   "Correta: queries podem levar horas.",
+   "Errada: a carga é feita por ETL.",
+   "Errada: é característica do OLTP.",
+   "Errada: os dados vêm do DW, não do OLTP em tempo real."
+  ],
+  "r": "TRT 12 · 2013",
+  "rc": "Técnico Judiciário (TRT 12ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 12 2013"
+  ]
+ },
+ {
+  "id": "TEC-BD-183417",
+  "m": "ESP",
+  "a": "BD",
+  "s": "OLTP × DW – diferenças",
+  "q": "Dentre as diferenças cruciais entre o modelo tradicional de bancos OLTP e o modelo voltado para Data Warehousing (DW) está",
+  "o": [
+   "o nível de armazenamento de dados, muito mais sumarizado no caso de DW.",
+   "a quantidade de cláusulas JOIN, utilizadas em maior número para DW.",
+   "a necessidade de normalização para as bases OLAP, o que não é necessário em OLTP.",
+   "a utilização de dados derivados e agregados em OLTP, o que não ocorre no ambiente de DW.",
+   "o número de índices necessários, muito maior no caso de DW."
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** O DW costuma ter muitos índices para acelerar consultas analíticas, e o OLTP tem menos, para não prejudicar as escritas. O DW também é desnormalizado e tem dados derivados e agregados.\n**Por que esta é a resposta:** DW tem muito mais índices.\n**Dica de prova:** DW = muitos índices; OLTP = poucos.",
+  "x": [
+   "Errada: o DW tem dados históricos e sumarizados, mas a banca adotou índices.",
+   "Errada: o DW usa menos junções (desnormalizado).",
+   "Errada: é o OLTP que é normalizado.",
+   "Errada: dados derivados e agregados são típicos do DW.",
+   "Correta: muito mais índices no DW."
+  ],
+  "r": "TRT 12 · 2013",
+  "rc": "Analista Judiciário (TRT 12ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 12 2013"
+  ]
+ },
+ {
+  "id": "TEC-BD-189804",
+  "m": "ESP",
+  "a": "BD",
+  "s": "OLAP – drill up e drill down",
+  "q": "O usuário pode utilizar ferramentas para navegar entre níveis de granularidade de um cubo de dados, aumentando ou diminuindo o nível de detalhamento, por processos denominados Drill up e Drill down. Trata-se de ferramentas aplicadas, tipicamente, em",
+  "o": [
+   "OLAP",
+   "data warehouse",
+   "data mining",
+   "OLAP e data warehouse.",
+   "data warehouse e data mining."
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** Drill up e drill down são operações típicas do OLAP, aplicadas sobre cubos multidimensionais.\n**Por que esta é a resposta:** OLAP.\n**Dica de prova:** Drill = OLAP.",
+  "x": [
+   "Correta: OLAP.",
+   "Errada: o DW é o repositório.",
+   "Errada: data mining descobre padrões.",
+   "Errada: as operações são do OLAP.",
+   "Errada: as operações não são do DW nem do data mining."
+  ],
+  "r": "TRT 14 · 2011",
+  "rc": "Técnico Judiciário (TRT 14ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 14 2011"
+  ]
+ },
+ {
+  "id": "TEC-BD-283320",
+  "m": "ESP",
+  "a": "BD",
+  "s": "OLAP – operações sobre o cubo",
+  "q": "As ferramentas OLAP suportam análise de dados em um ambiente multidimensional no qual é possível estruturar logicamente os dados na forma de um cubo. Dentre os recursos disponíveis, há a operação",
+  "o": [
+   "dice, que extrai um subcubo do cubo original executando uma operação de seleção em duas ou mais dimensões.",
+   "roll-up, que seleciona dados de uma única dimensão de um cubo, resultando em um subcubo.",
+   "drill-down, que aplica uma agregação sobre o cubo de dados, aumentando o nível de granularidade.",
+   "slice, que é uma operação de visualização que rotaciona os eixos de um determinado cubo.",
+   "pivot, que provê uma forma de navegar de um dado com menor nível de detalhe para um dado com maior nível de detalhe."
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** Dice seleciona valores em duas ou mais dimensões, gerando um subcubo. Slice seleciona em uma só dimensão. Pivot rotaciona. Drill-down detalha e roll-up agrega.\n**Por que esta é a resposta:** Dice: subcubo por seleção em 2 ou mais dimensões.\n**Dica de prova:** Slice = 1 dimensão; dice = 2+.",
+  "x": [
+   "Correta: dice.",
+   "Errada: é o slice.",
+   "Errada: é o roll-up (agregação).",
+   "Errada: é o pivot.",
+   "Errada: é o drill-down."
+  ],
+  "r": "TCE CE · 2015",
+  "rc": "Técnico de Controle Externo (TCE CE)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TCE CE 2015"
+  ]
+ },
+ {
+  "id": "TEC-BD-288928",
+  "m": "ESP",
+  "a": "BD",
+  "s": "OLAP – cubo de dados",
+  "q": "Em ferramentas OLAP, a estrutura de dados que agrega as medidas por níveis e hierarquias de cada uma das dimensões, combinando várias dimensões, como tempo, geografia e linhas de produtos, com dados resumidos, como números de vendas ou inventário, é visualizada na forma de",
+  "o": [
+   "um gráfico multidimensional.",
+   "uma esfera.",
+   "uma planilha.",
+   "um cubo.",
+   "uma pirâmide tridimensional."
+  ],
+  "c": 3,
+  "e": "**Entenda o assunto:** O cubo de dados representa as medidas organizadas por várias dimensões e hierarquias.\n**Por que esta é a resposta:** Um cubo.\n**Dica de prova:** OLAP = cubo.",
+  "x": [
+   "Errada: não é o termo.",
+   "Errada: não é o termo.",
+   "Errada: planilha é bidimensional.",
+   "Correta: cubo.",
+   "Errada: não é o termo."
+  ],
+  "r": "TCE AM · 2012",
+  "rc": "Auditor Técnico de Controle Externo (TCE AM)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TCE AM 2012"
+  ]
+ },
+ {
+  "id": "TEC-BD-378168",
+  "m": "ESP",
+  "a": "BD",
+  "s": "SQL – CUBE e ROLLUP",
+  "q": "No âmbito das agregações SQL em data warehouse (DW), CUBE e ROLLUP são extensões da cláusula",
+  "o": [
+   "having.",
+   "group by.",
+   "avg.",
+   "grouping sets.",
+   "order by"
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** ROLLUP e CUBE são extensões do GROUP BY que geram subtotais e totais gerais.\n**Por que esta é a resposta:** GROUP BY.\n**Dica de prova:** GROUP BY ROLLUP/CUBE.",
+  "x": [
+   "Errada: HAVING filtra grupos.",
+   "Correta: GROUP BY.",
+   "Errada: AVG é função.",
+   "Errada: GROUPING SETS é irmã, mas não é a cláusula.",
+   "Errada: ORDER BY ordena."
+  ],
+  "r": "TRE PE · 2011",
+  "rc": "Analista Judiciário (TRE PE)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRE PE 2011"
+  ]
+ },
+ {
+  "id": "TEC-BD-380678",
+  "m": "ESP",
+  "a": "BD",
+  "s": "OLAP – slice and dice",
+  "q": "Redução do escopo dos dados em análise, além da mudança de ordem das dimensões e consequentemente da orientação de acordo com a qual os dados são visualizados. Trata-se da operação básica do OLAP",
+  "o": [
+   "star schema.",
+   "drill across.",
+   "drill through.",
+   "slice and dice.",
+   "roll up."
+  ],
+  "c": 3,
+  "e": "**Entenda o assunto:** Slice and dice reduz o escopo (corta o cubo) e muda a orientação das dimensões.\n**Por que esta é a resposta:** Slice and dice.\n**Dica de prova:** Slice and dice: cortar e reorientar.",
+  "x": [
+   "Errada: star schema é modelo.",
+   "Errada: drill across navega entre cubos.",
+   "Errada: drill through vai ao dado de origem.",
+   "Correta: slice and dice.",
+   "Errada: roll up resume."
+  ],
+  "r": "TRE RN · 2011",
+  "rc": "Analista Judiciário (TRE RN)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRE RN 2011"
+  ]
+ },
+ {
+  "id": "TEC-BD-412427",
+  "m": "ESP",
+  "a": "BD",
+  "s": "OLAP – roll-up e drill-down",
+  "q": "Em modelos multidimensionais, os dados são organizados em múltiplas dimensões, cada uma com níveis de abstração definidos por hierarquia. Essa organização permite observar os dados em diferentes níveis de detalhe, usando operações como",
+  "o": [
+   "Stack-down e Stack-up.",
+   "Roll-up e Drill-down.",
+   "Drill-Through e Roll-up.",
+   "Drill-up e Pivoting.",
+   "Bottom-up e Top-down."
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** Roll-up sobe na hierarquia (mais agregado) e drill-down desce (mais detalhe).\n**Por que esta é a resposta:** Roll-up e drill-down.\n**Dica de prova:** Roll-up resume; drill-down detalha.",
+  "x": [
+   "Errada: não existem.",
+   "Correta: roll-up e drill-down.",
+   "Errada: drill-through não navega hierarquia.",
+   "Errada: pivoting não muda nível de detalhe.",
+   "Errada: não são operações OLAP."
+  ],
+  "r": "Pref Teresina · 2016",
+  "rc": "Assistente Técnico (Pref Teresina)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "Pref Teresina 2016"
+  ]
+ },
+ {
+  "id": "TEC-BD-487616",
+  "m": "ESP",
+  "a": "BD",
+  "s": "MOLAP – cubo de dados",
+  "q": "Considerando um data warehouse, podem ser utilizadas para sua consulta as ferramentas MOLAP (Multidimensional OLAP), cuja característica principal é fazer o acesso a um conjunto de dados previamente calculados, denominado",
+  "o": [
+   "matriz de dados.",
+   "lista ligada.",
+   "matriz hash.",
+   "milestone.",
+   "cubo de dados."
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** No MOLAP, os dados ficam pré-calculados em estruturas multidimensionais chamadas cubos de dados.\n**Por que esta é a resposta:** Cubo de dados.\n**Dica de prova:** MOLAP = cubo pré-calculado.",
+  "x": [
+   "Errada: não é o termo.",
+   "Errada: não é o termo.",
+   "Errada: não é o termo.",
+   "Errada: não é o termo.",
+   "Correta: cubo de dados."
+  ],
+  "r": "MPE MA · 2013",
+  "rc": "Analista Ministerial (MPE MA)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "MPE MA 2013"
+  ]
+ },
+ {
+  "id": "TEC-BD-532173",
+  "m": "ESP",
+  "a": "BD",
+  "s": "OLAP – roll up",
+  "q": "A funcionalidade pré-programada de resumir os dados, com generalização crescente, oferecida pelas aplicações por meio das ferramentas de construção de data warehouses é denominada",
+  "o": [
+   "Roll up.",
+   "Drill down.",
+   "Pivot.",
+   "Sorting.",
+   "Slice and dice."
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** Roll up resume os dados subindo na hierarquia, com generalização crescente (de bairro para cidade, de mês para ano).\n**Por que esta é a resposta:** Roll up.\n**Dica de prova:** Roll up = resumir; drill down = detalhar.",
+  "x": [
+   "Correta: roll up.",
+   "Errada: drill down detalha.",
+   "Errada: pivot rotaciona.",
+   "Errada: sorting ordena.",
+   "Errada: slice and dice corta o cubo."
+  ],
+  "r": "TRT 23 · 2011",
+  "rc": "Analista Judiciário (TRT 23ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 23 2011"
+  ]
+ },
+ {
+  "id": "TEC-BD-543935",
+  "m": "ESP",
+  "a": "BD",
+  "s": "Big Data – 3 Vs",
+  "q": "Os sistemas de Big Data costumam ser caracterizados pelos chamados 3 Vs, sendo que o V de",
+  "o": [
+   "Veracidade corresponde à rapidez na geração e obtenção de dados.",
+   "Valor corresponde à grande quantidade de dados acumulada.",
+   "Volume corresponde à rapidez na geração e obtenção de dados.",
+   "Velocidade corresponde à confiança na geração e obtenção dos dados.",
+   "Variedade corresponde ao grande número de tipos ou formas de dados."
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** Volume = quantidade; Velocidade = rapidez de geração e obtenção; Variedade = diversidade de tipos e formas. Veracidade = confiabilidade; Valor = utilidade.\n**Por que esta é a resposta:** Variedade = grande número de tipos ou formas de dados.\n**Dica de prova:** Volume, Velocidade, Variedade.",
+  "x": [
+   "Errada: rapidez é velocidade.",
+   "Errada: quantidade é volume.",
+   "Errada: rapidez é velocidade.",
+   "Errada: confiança é veracidade.",
+   "Correta: variedade."
+  ],
+  "r": "DPE RS · 2017",
+  "rc": "Analista (DPE RS)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "DPE RS 2017"
+  ]
+ },
+ {
+  "id": "TEC-BD-606736",
+  "m": "ESP",
+  "a": "BD",
+  "s": "OLAP – MOLAP",
+  "q": "As ferramentas OLAP compreendem diversas formas de organização dos dados de um data warehouse. Dentre tais formas, no tipo de ferramenta OLAP denominado",
+  "o": [
+   "ROLAP, os cubos pré-calculados são armazenados no servidor do ambiente de data warehouse.",
+   "DOLAP, as consultas são feitas diretamente no modelo dimensional do data warehouse.",
+   "MOLAP, as consultas são feitas diretamente no modelo dimensional do data warehouse.",
+   "DOLAP, os cubos pré-calculados são armazenados no servidor do ambiente de data warehouse.",
+   "MOLAP, os cubos pré-calculados são armazenados no servidor do ambiente de data warehouse."
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** No MOLAP, os cubos são pré-calculados e armazenados em estruturas multidimensionais no servidor. No ROLAP, as consultas vão direto ao modelo relacional/dimensional.\n**Por que esta é a resposta:** MOLAP: cubos pré-calculados no servidor.\n**Dica de prova:** MOLAP = cubo pré-calculado; ROLAP = relacional.",
+  "x": [
+   "Errada: ROLAP consulta o modelo relacional.",
+   "Errada: DOLAP trabalha no desktop.",
+   "Errada: MOLAP usa cubos pré-calculados.",
+   "Errada: DOLAP é local.",
+   "Correta: MOLAP com cubos pré-calculados."
+  ],
+  "r": "DPE AM · 2018",
+  "rc": "Analista em Gestão (DPE AM)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "DPE AM 2018"
+  ]
+ },
+ {
+  "id": "TEC-BD-649530",
+  "m": "ESP",
+  "a": "BD",
+  "s": "OLAP – pivot",
+  "q": "Um Técnico executou uma operação de visualização OLAP que rotacionou os eixos de um determinado cubo, provendo uma visão alternativa dos dados, ou seja, permitindo a visão de suas várias faces. Ele executou a operação",
+  "o": [
+   "slice.",
+   "dice.",
+   "drill across.",
+   "pivot.",
+   "roll up."
+  ],
+  "c": 3,
+  "e": "**Entenda o assunto:** Pivot (rotação) gira os eixos do cubo, dando uma visão alternativa dos dados.\n**Por que esta é a resposta:** Pivot.\n**Dica de prova:** Pivot = rotação.",
+  "x": [
+   "Errada: slice filtra uma dimensão.",
+   "Errada: dice filtra várias dimensões.",
+   "Errada: drill across navega entre cubos.",
+   "Correta: pivot.",
+   "Errada: roll up agrega."
+  ],
+  "r": "SABESP · 2018",
+  "rc": "Técnico (SABESP)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "SABESP 2018"
+  ]
+ },
+ {
+  "id": "TEC-BD-674692",
+  "m": "ESP",
+  "a": "BD",
+  "s": "Big Data – variedade",
+  "q": "Um sistema de Big Data costuma ser caracterizado pelos 3 Vs, ou seja, volume, variedade e velocidade. Por variedade entende-se que",
+  "o": [
+   "há um grande número de tipos de dados suportados pelo sistema.",
+   "há um grande número de usuários distintos acessando o sistema.",
+   "os tempos de acesso ao sistema apresentam grande variação.",
+   "há um grande número de tipos de máquinas acessando o sistema.",
+   "os tamanhos das tabelas que compõem o sistema são muito variáveis."
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** Variedade se refere à diversidade de tipos e formatos de dados (estruturados, semiestruturados e não estruturados).\n**Por que esta é a resposta:** Grande número de tipos de dados suportados.\n**Dica de prova:** Variedade = diversidade de formatos.",
+  "x": [
+   "Correta: tipos de dados.",
+   "Errada: não trata de usuários.",
+   "Errada: não trata de tempos de acesso.",
+   "Errada: não trata de máquinas.",
+   "Errada: não trata de tamanhos de tabelas."
+  ],
+  "r": "TCE RS · 2018",
+  "rc": "Auditor Público Externo (TCE RS)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TCE RS 2018"
+  ]
+ },
+ {
+  "id": "TEC-BD-719946",
+  "m": "ESP",
+  "a": "BD",
+  "s": "Big Data – três propriedades base",
+  "q": "No âmbito da ciência de dados, na definição de Big Data utilizam-se os cinco Vs. Porém, a base necessária para o reconhecimento de Big Data é formada por três propriedades:",
+  "o": [
+   "valor, velocidade e volume.",
+   "valor, veracidade e volume.",
+   "variedade, velocidade e volume.",
+   "variedade, valor e volume.",
+   "velocidade, veracidade e volume."
+  ],
+  "c": 2,
+  "e": "**Entenda o assunto:** Os 3 Vs originais do Big Data são Volume, Velocidade e Variedade. Veracidade e Valor vieram depois, nos 5 Vs.\n**Por que esta é a resposta:** Variedade, velocidade e volume.\n**Dica de prova:** 3 Vs: volume, velocidade, variedade.",
+  "x": [
+   "Errada: valor é o 5º V.",
+   "Errada: valor e veracidade são V adicionais.",
+   "Correta: variedade, velocidade e volume.",
+   "Errada: valor é V adicional.",
+   "Errada: veracidade é V adicional."
+  ],
+  "r": "SEF SC · 2018",
+  "rc": "Auditor Fiscal da Receita Estadual (SEF SC)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "SEF SC 2018"
+  ]
+ },
+ {
+  "id": "TEC-BD-751415",
+  "m": "ESP",
+  "a": "BD",
+  "s": "Big Data – 5 Vs",
+  "q": "A proposta de uma solução de Big Data deve considerar os 5 Vs do Big Data, que envolvem APENAS os conceitos de",
+  "o": [
+   "volume, versionamento, variedade, velocidade e visibilidade.",
+   "velocidade, visibilidade, volume, veracidade e vencimento do dado.",
+   "volume, velocidade, variedade, veracidade e valor.",
+   "variedade, vencimento do dado, veracidade, valor e volume.",
+   "vulnerabilidade, velocidade, visibilidade, valor e veracidade."
+  ],
+  "c": 2,
+  "e": "**Entenda o assunto:** Os cinco Vs são volume, velocidade, variedade, veracidade e valor.\n**Por que esta é a resposta:** Volume, velocidade, variedade, veracidade e valor.\n**Dica de prova:** 5 Vs: Volume, Velocidade, Variedade, Veracidade, Valor.",
+  "x": [
+   "Errada: versionamento e visibilidade não são Vs.",
+   "Errada: visibilidade e vencimento não são Vs.",
+   "Correta: os cinco Vs.",
+   "Errada: vencimento não é V.",
+   "Errada: vulnerabilidade e visibilidade não são Vs."
+  ],
+  "r": "CL DF · 2018",
+  "rc": "Consultor Técnico Legislativo (CL DF)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "CL DF 2018"
+  ]
+ },
+ {
+  "id": "TEC-BD-943287",
+  "m": "ESP",
+  "a": "BD",
+  "s": "OLAP – drill-down",
+  "q": "Utilizando operações típicas de OLAP, um Analista pretende obter dados para análise bimestral dos processos da cidade de Porto Alegre. Considerando que essa busca implica obter um nível maior de detalhe, uma vez que foca em um bimestre de uma dada cidade e não em um ano de todo o estado, a operação OLAP ideal é",
+  "o": [
+   "slice.",
+   "rotation.",
+   "drill-down.",
+   "roll-up.",
+   "dice."
+  ],
+  "c": 2,
+  "e": "**Entenda o assunto:** Descer de ano/estado para bimestre/cidade é aumentar o detalhe: drill-down.\n**Por que esta é a resposta:** Drill-down.\n**Dica de prova:** Mais detalhe = drill-down.",
+  "x": [
+   "Errada: slice filtra uma dimensão.",
+   "Errada: rotação gira o cubo.",
+   "Correta: drill-down.",
+   "Errada: roll-up resume.",
+   "Errada: dice filtra em várias dimensões."
+  ],
+  "r": "TRF 4 · 2019",
+  "rc": "Analista Judiciário (TRF 4ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRF 4 2019"
+  ]
+ },
+ {
+  "id": "TEC-BD-987971",
+  "m": "ESP",
+  "a": "BD",
+  "s": "OLAP – drill up",
+  "q": "Uma Analista de TI, em um DW com ferramenta OLAP, após analisar os dados dos meses do 1º trimestre de 2018 da estação ETA1, aumentou o nível de granularidade da informação para observar os dados de todos os 4 trimestres do mesmo ano da mesma estação. A Analista realizou uma operação",
+  "o": [
+   "drill down.",
+   "roll down.",
+   "drill up.",
+   "drill across.",
+   "roll through."
+  ],
+  "c": 2,
+  "e": "**Entenda o assunto:** Aumentar a granularidade (menos detalhe, mais agregação) é subir na hierarquia: drill up (ou roll-up).\n**Por que esta é a resposta:** Drill up.\n**Dica de prova:** Menos detalhe = drill up / roll-up.",
+  "x": [
+   "Errada: drill down detalha.",
+   "Errada: não existe.",
+   "Correta: drill up.",
+   "Errada: navega entre cubos.",
+   "Errada: não existe."
+  ],
+  "r": "SANASA · 2019",
+  "rc": "Analista de Tecnologia da Informação (SANASA)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "SANASA 2019"
+  ]
+ },
+ {
+  "id": "TEC-BD-1236239",
+  "m": "ESP",
+  "a": "BD",
+  "s": "Big Data – veracidade",
+  "q": "Diversos dados são coletados pelos sistemas digitais de empresas na internet para constituir Big Data sobre os resultados de seus produtos e serviços. Porém, parte desses dados pode ser falsa ou manipulada por internautas. O tratamento dos dados, a fim de qualificá-los antes de disponibilizá-los para a tomada de decisão, refere-se, no Big Data,",
+  "o": [
+   "ao valor.",
+   "à variedade.",
+   "à veracidade.",
+   "à velocidade.",
+   "ao volume."
+  ],
+  "c": 2,
+  "e": "**Entenda o assunto:** Veracidade trata da confiabilidade e qualidade dos dados. Filtrar dados falsos ou manipulados é cuidar da veracidade.\n**Por que esta é a resposta:** À veracidade.\n**Dica de prova:** Veracidade = qualidade e confiança.",
+  "x": [
+   "Errada: valor é a utilidade.",
+   "Errada: variedade é a diversidade.",
+   "Correta: veracidade.",
+   "Errada: velocidade é a rapidez.",
+   "Errada: volume é a quantidade."
+  ],
+  "r": "ALAP · 2020",
+  "rc": "Analista Legislativo (ALAP)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "ALAP 2020"
+  ]
+ },
+ {
+  "id": "TEC-BD-2582028",
+  "m": "ESP",
+  "a": "BD",
+  "s": "OLAP – slice and dice",
+  "q": "Semelhante a um filtro, é uma operação OLAP que, de forma simplista, significa uma redução do escopo dos dados em análise, além de mudar a ordem das dimensões, mudando a orientação segundo a qual os dados são visualizados. Trata-se de",
+  "o": [
+   "Roll Up.",
+   "Drill Across.",
+   "Slice and Dice.",
+   "Drill Through.",
+   "Snowflake."
+  ],
+  "c": 2,
+  "e": "**Entenda o assunto:** Slice and dice reduz o escopo dos dados (corta o cubo) e muda a orientação das dimensões.\n**Por que esta é a resposta:** Slice and Dice.\n**Dica de prova:** Slice and dice = filtro + reorientação.",
+  "x": [
+   "Errada: roll up resume.",
+   "Errada: drill across navega entre cubos.",
+   "Correta: slice and dice.",
+   "Errada: drill through vai ao dado de origem.",
+   "Errada: snowflake é esquema."
+  ],
+  "r": "TCE SE · 2011",
+  "rc": "Analista de Tecnologia (TCE SE)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TCE SE 2011"
+  ]
+ },
+ {
+  "id": "TEC-BD-2637457",
+  "m": "ESP",
+  "a": "BD",
+  "s": "OLAP – drill down",
+  "q": "Nas ferramentas de navegação OLAP, é possível navegar entre diferentes níveis de detalhamento de um cubo de dados. Supondo que um relatório esteja consolidado por Estados de um país, o processo que possibilita que os dados passem a ser apresentados por cidades e bairros é denominado",
+  "o": [
+   "drill down.",
+   "data mining.",
+   "bottom-up.",
+   "drill up.",
+   "top-down."
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** Passar de estados para cidades e bairros aumenta o detalhe: drill down.\n**Por que esta é a resposta:** Drill down.\n**Dica de prova:** Mais detalhe = drill down.",
+  "x": [
+   "Correta: drill down.",
+   "Errada: data mining descobre padrões.",
+   "Errada: não é operação OLAP.",
+   "Errada: drill up resume.",
+   "Errada: não é operação OLAP."
+  ],
+  "r": "TJ AP · 2014",
+  "rc": "Analista Judiciário (TJ AP)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TJ AP 2014"
+  ]
+ },
+ {
+  "id": "TEC-BD-2858596",
+  "m": "ESP",
+  "a": "BD",
+  "s": "Big Data – 5 Vs",
+  "q": "Para entender o Big Data, é fundamental conhecer os 5 Vs desse conjunto de dados, que são: Volume, Velocidade,",
+  "o": [
+   "Versatilidade, Volatilidade e Valor.",
+   "Variedade, Veracidade e Valor.",
+   "Variedade, Vencimento e Vertente.",
+   "Veracidade, Vertente e Valor.",
+   "Valor, Verificação e Versatilidade."
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** Os 5 Vs são Volume, Velocidade, Variedade, Veracidade e Valor.\n**Por que esta é a resposta:** Variedade, Veracidade e Valor.\n**Dica de prova:** 5 Vs: Volume, Velocidade, Variedade, Veracidade, Valor.",
+  "x": [
+   "Errada: versatilidade e volatilidade não são Vs.",
+   "Correta: variedade, veracidade e valor.",
+   "Errada: vencimento e vertente não são Vs.",
+   "Errada: vertente não é V.",
+   "Errada: verificação e versatilidade não são Vs."
+  ],
+  "r": "TRT 15 · 2023",
+  "rc": "Técnico Judiciário (TRT 15ª Região)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "TRT 15 2023"
+  ]
+ },
+ {
+  "id": "TEC-BD-3823537",
+  "m": "ESP",
+  "a": "BD",
+  "s": "Big Data – valor",
+  "q": "Em um Programa Estadual de Modernização Administrativa, órgãos públicos integraram bases de dados de diferentes secretarias para gerar indicadores sociais, otimizar políticas públicas e melhorar a transparência. A partir das informações integradas, gestores passaram a tomar decisões mais assertivas e direcionadas às reais necessidades da população. Esse cenário exemplifica o princípio do Big Data relativo",
+  "o": [
+   "à veracidade.",
+   "ao valor.",
+   "ao volume.",
+   "à velocidade.",
+   "à variedade."
+  ],
+  "c": 1,
+  "e": "**Entenda o assunto:** Valor é o benefício que os dados geram para o negócio ou a sociedade, como decisões melhores e políticas mais efetivas.\n**Por que esta é a resposta:** Ao valor.\n**Dica de prova:** Valor = benefício gerado pelos dados.",
+  "x": [
+   "Errada: veracidade é confiabilidade.",
+   "Correta: valor.",
+   "Errada: volume é quantidade.",
+   "Errada: velocidade é rapidez.",
+   "Errada: variedade é diversidade de formatos."
+  ],
+  "r": "SCGE PE · 2026",
+  "rc": "Gestor Governamental (SCGE PE)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "SCGE PE 2026"
+  ]
+ },
+ {
+  "id": "TEC-BD-3863416",
+  "m": "ESP",
+  "a": "BD",
+  "s": "Data Lake – schema-on-read",
+  "q": "Uma SEFAZ precisa armazenar grandes volumes de NF-e/CT-e e declarações em múltiplos formatos, preservando dados originais para auditoria e permitindo leitura com esquemas definidos na consulta. A arquitetura que atende adequadamente a essa necessidade é:",
+  "o": [
+   "Banco OLTP com schema-on-select normalizado com histórico analítico consolidado e consultas agregadas.",
+   "Data Warehouse com ETL completo antes de qualquer persistência no armazenamento.",
+   "Data Warehouse relacional com schema-on-write e modelagem dimensional prévia.",
+   "Data Mart departamental com escopo restrito a relatórios de arrecadação configurados com schema-on-search.",
+   "Data Lake com schema-on-read para ingestão e retenção de dados brutos multiformato."
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** O Data Lake guarda dados brutos, em vários formatos, e define o esquema só na leitura (schema-on-read). O DW exige esquema prévio (schema-on-write).\n**Por que esta é a resposta:** Data Lake com schema-on-read.\n**Dica de prova:** Lake = bruto + schema-on-read; DW = schema-on-write.",
+  "x": [
+   "Errada: OLTP é transacional.",
+   "Errada: DW exige ETL prévio.",
+   "Errada: schema-on-write não preserva o original.",
+   "Errada: Data Mart é restrito.",
+   "Correta: Data Lake com schema-on-read."
+  ],
+  "r": "SEFAZ MT · 2026",
+  "rc": "Fiscal de Tributos Estaduais (SEFAZ MT)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "SEFAZ MT 2026"
+  ]
+ },
+ {
+  "id": "TEC-BD-3863432",
+  "m": "ESP",
+  "a": "BD",
+  "s": "ELT × ETL",
+  "q": "Uma SEFAZ carrega dados fiscais brutos em um data lake para retenção e só realiza transformações sob demanda no ambiente analítico. Nesse caso, o padrão de engenharia de dados adequado é",
+  "o": [
+   "ELT, pois a carga ocorre primeiro e a transformação é posterior conforme necessidade.",
+   "ETL, pois o data lake é necessariamente um destino final e não permite transformação posterior.",
+   "ETL, pois a transformação precisa ocorrer antes de qualquer persistência.",
+   "Streaming ETL, pois retenção histórica implica processamento em tempo real.",
+   "ETL paralelo, pois o data lake substitui a etapa de transformação por particionamento."
+  ],
+  "c": 0,
+  "e": "**Entenda o assunto:** No ELT, os dados são carregados primeiro (brutos) e transformados depois, no destino, conforme a necessidade. No ETL a transformação vem antes da carga.\n**Por que esta é a resposta:** ELT.\n**Dica de prova:** ELT: carrega, depois transforma.",
+  "x": [
+   "Correta: ELT.",
+   "Errada: o lake permite transformação posterior.",
+   "Errada: é o oposto do descrito.",
+   "Errada: retenção não implica tempo real.",
+   "Errada: particionamento não substitui a transformação."
+  ],
+  "r": "SEFAZ MT · 2026",
+  "rc": "Fiscal de Tributos Estaduais (SEFAZ MT)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "SEFAZ MT 2026"
+  ]
+ },
+ {
+  "id": "TEC-BD-3975954",
+  "m": "ESP",
+  "a": "BD",
+  "s": "Data Lake – característica",
+  "q": "Um órgão estadual integra NF-e, EFD/SPED, logs de sistemas, dados semiestruturados e arquivos em múltiplos formatos, preservando os dados no formato original para usos analíticos futuros. A característica arquitetural que define um data lake no cenário descrito é",
+  "o": [
+   "a organização em modelos dimensionais para consultas OLAP tradicionais, gerando consistência nas operações analíticas.",
+   "a consolidação prévia em data marts temáticos como condição para permitir exploração analítica posterior.",
+   "a exigência de schema rígido definido antes da ingestão, garantindo consistência semântica no carregamento.",
+   "a aplicação do processo de ETL completo antes do armazenamento, assegurando consumo imediato por cubos OLAP.",
+   "o armazenamento de dados brutos em múltiplos formatos, aplicando o conceito de schema-on-read no momento da análise."
+  ],
+  "c": 4,
+  "e": "**Entenda o assunto:** O data lake guarda dados brutos em seus formatos originais e aplica o esquema na hora da análise (schema-on-read).\n**Por que esta é a resposta:** Dados brutos em vários formatos com schema-on-read.\n**Dica de prova:** Data lake = bruto + schema-on-read.",
+  "x": [
+   "Errada: é característica do DW.",
+   "Errada: data marts não são pré-requisito.",
+   "Errada: schema rígido é do DW.",
+   "Errada: o lake não faz ETL prévio.",
+   "Correta: dados brutos e schema-on-read."
+  ],
+  "r": "SEFAZ GO · 2026",
+  "rc": "Auditor Fiscal da Receita Estadual (SEFAZ GO)",
+  "tags": [
+   "Tec-Concursos",
+   "FCC",
+   "SEFAZ GO 2026"
+  ]
  }
 ]
