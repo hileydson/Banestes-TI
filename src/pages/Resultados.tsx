@@ -64,7 +64,8 @@ export default function Resultados() {
           const s = scoreMateria(profile, m)
           return { nome: m.nome, Acertos: s.a, Erros: s.e, aproveitamento: Math.round(pct(s)), n: total(s) }
         })
-  const evolucao = attempts.filter((a) => (a.cargo ?? 'TI') === cargo.id).map((a, i) => ({
+  // batalhas do jogo sem nenhuma resposta própria (ex.: o outro respondeu todas) não entram no gráfico
+  const evolucao = attempts.filter((a) => (a.cargo ?? 'TI') === cargo.id && a.total > 0).map((a, i) => ({
     n: i + 1,
     tipo: a.tipo,
     aproveitamento: Math.round((a.acertos / Math.max(1, a.total)) * 100),

@@ -29,8 +29,19 @@ export interface Profile {
   ultimaNotaProva?: number
   zeradas?: Zeradas // matérias zeradas (acertou todas as questões do banco)
   recentes?: Record<string, string> // últimas 10 respostas por matéria do perfil ("1" acerto, "0" erro), base do aproveitamento
+  jogo?: JogoStats // Jogo do Banestes: vitórias e derrotas nas batalhas (público, aparece no ranking do jogo)
   createdAt: number
   updatedAt: number
+}
+
+// Batalhas do Jogo do Banestes. v/d: todas as batalhas; pv/pd: só contra outros usuários;
+// guardioes: vitórias contra cada guardião da Biblioteca (id da matéria do perfil, ou matéria:área)
+export interface JogoStats {
+  v: number
+  d: number
+  pv: number
+  pd: number
+  guardioes?: Record<string, number>
 }
 
 export interface Progress {
@@ -72,7 +83,7 @@ export type Salvas = Record<string, { em: number; ordem: number[] }>
 
 export interface Attempt {
   id: string
-  tipo: 'teste' | 'prova'
+  tipo: 'teste' | 'prova' | 'jogo'
   data: number
   total: number
   acertos: number
@@ -82,6 +93,7 @@ export interface Attempt {
   cargo?: CargoId // perfil em que foi feito
   nota?: number
   duracaoSeg?: number
+  batalha?: { contra: string; pvp: boolean; venceu: boolean | null; guardiao?: string } // tipo 'jogo' (venceu null = empate)
 }
 
 export interface ExamQuestion {

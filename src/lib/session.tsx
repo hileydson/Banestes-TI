@@ -228,6 +228,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       p.zeradas = calcZeradas(questions, correctSet, cargoDoPerfil(p))
       p.pontos += acertos
       if (tipo === 'teste') p.testes += 1
+      if (tipo === 'jogo' && extra.batalha) {
+        const b = extra.batalha
+        const j = (p.jogo ??= { v: 0, d: 0, pv: 0, pd: 0 })
+        if (b.venceu === true) j.v++
+        if (b.venceu === false) j.d++
+        if (b.pvp && b.venceu === true) j.pv++
+        if (b.pvp && b.venceu === false) j.pd++
+        if (b.guardiao && b.venceu) (j.guardioes ??= {})[b.guardiao] = (j.guardioes[b.guardiao] ?? 0) + 1
+      }
       if (tipo === 'prova') {
         p.provas += 1
         const nota = extra.nota ?? 0

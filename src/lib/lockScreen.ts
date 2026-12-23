@@ -33,10 +33,6 @@ export function lockScreen() {
   })
 
   // Orientação: funciona em PWA instalada / tela cheia; no navegador comum, o CSS mostra um aviso
-  const tryLock = () => {
-    const o = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }
-    o?.lock?.('portrait').catch(() => {})
-  }
   tryLock()
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && tryLock())
 
@@ -51,6 +47,23 @@ export function lockScreen() {
   }
 }
 
+// Jogo do Banestes: enquanto o jogo está aberto, o aparelho pode ficar deitado (paisagem)
+let paisagemLiberada = false
+
+type Orientacao = ScreenOrientation & { lock?: (o: string) => Promise<void> }
+
+function tryLock() {
+  if (paisagemLiberada) return
+  ;(screen.orientation as Orientacao)?.lock?.('portrait').catch(() => {})
+}
+
+export function liberarPaisagem(sim: boolean) {
+  paisagemLiberada = sim
+  if (sim) (screen.orientation as Orientacao)?.lock?.('any').catch(() => {})
+  else tryLock()
+  if (isMobileOrTablet()) forcarRetrato()
+}
+
 function anguloTela(): number {
   const a = screen.orientation?.angle ?? (window as Window & { orientation?: number }).orientation ?? 0
   return ((a % 360) + 360) % 360 // 0, 90, 180 ou 270
@@ -59,7 +72,7 @@ function anguloTela(): number {
 function forcarRetrato() {
   const html = document.documentElement
   const ang = anguloTela()
-  const deitado = (ang === 90 || ang === 270) && window.innerWidth > window.innerHeight
+  const deitado = !paisagemLiberada && (ang === 90 || ang === 270) && window.innerWidth > window.innerHeight
   html.classList.toggle('forca-retrato', deitado)
   html.classList.toggle('rot-90', deitado && ang === 90)
   html.classList.toggle('rot-270', deitado && ang === 270)

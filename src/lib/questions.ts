@@ -16,6 +16,7 @@ export interface RawQuestion {
   x: string[] // comentário de cada alternativa
   r?: string // questão real de prova FCC: órgão e ano (ex.: "TRT · 2013")
   rc?: string // cargo da prova real
+  tags?: string[] // marcas da questão (ex.: "Tec-Concursos", banca, órgão e ano)
   inativa?: string // fora do sorteio (motivo); continua acessível por id para testes/provas antigos
 }
 

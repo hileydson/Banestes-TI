@@ -12,3 +12,8 @@ export const firebaseConfig: Record<string, string> | null = modoLocal ? null : 
   messagingSenderId: '698773196231',
   appId: '1:698773196231:web:5eb4e1ab373101b9d9dde2'
 }
+
+// Realtime Database (Jogo do Banestes: jogadores online e batalhas em tempo real).
+// Endereço padrão do banco criado na região "Estados Unidos (us-central1)" do console do Firebase;
+// se o banco for criado em outra região, troque pelo endereço que o console mostrar.
+export const DATABASE_URL = 'https://banestes-ti-estudos-default-rtdb.firebaseio.com'

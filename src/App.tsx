@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { Menu } from 'lucide-react'
@@ -21,6 +21,34 @@ import Admin from './pages/Admin'
 import Salvas from './pages/Salvas'
 import AcessoDesativado from './pages/AcessoDesativado'
 
+// Jogo do Banestes: baixado só quando a pessoa entra no jogo (não pesa no resto do site).
+// Se o arquivo do jogo mudou numa versão nova, recarrega a página uma vez para pegar a versão atual.
+const Jogo = lazy(() =>
+  import('./jogo/Jogo')
+    .then((m) => {
+      sessionStorage.removeItem('jogo-recarregado')
+      return m
+    })
+    .catch(() => {
+      if (!sessionStorage.getItem('jogo-recarregado')) {
+        sessionStorage.setItem('jogo-recarregado', '1')
+        window.location.reload()
+      }
+      return { default: JogoIndisponivel }
+    })
+)
+
+function JogoIndisponivel() {
+  return (
+    <div className="splash">
+      <p>Não foi possível abrir o jogo agora. Verifique a internet e tente de novo.</p>
+      <a className="btn primary" href="/">
+        Voltar ao site
+      </a>
+    </div>
+  )
+}
+
 export default function App() {
   const { ready, authReady, user, inativo, profile, backend } = useSession()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -33,6 +61,12 @@ export default function App() {
   if (!ready) return <Splash />
   if (inativo) return <AcessoDesativado />
   if (!profile) return <Apelido />
+  if (location.pathname === '/jogo')
+    return (
+      <Suspense fallback={<Splash />}>
+        <Jogo />
+      </Suspense>
+    )
 
   return (
     <div className="app">

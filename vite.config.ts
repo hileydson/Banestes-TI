@@ -42,7 +42,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,json,woff2}'],
-        globIgnores: ['version.json'], // sempre buscado na rede para saber se há versão nova
+        // version.json: sempre buscado na rede para saber se há versão nova.
+        // Jogo do Banestes (Jogo-*, rtdb-*): baixado só por quem abre o jogo, não entra no cache offline
+        globIgnores: ['version.json', '**/Jogo-*.js', '**/Jogo-*.css', '**/rtdb-*.js'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         navigateFallbackDenylist: [/^\/\.netlify\//]
       }

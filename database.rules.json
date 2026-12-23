@@ -1,0 +1,24 @@
+{
+  "rules": {
+    "jogo": {
+      "online": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid"
+        }
+      },
+      "convites": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && (auth.uid === $uid || newData.child('de').val() === auth.uid || (!newData.exists() && data.child('de').val() === auth.uid))"
+        }
+      },
+      "batalhas": {
+        "$id": {
+          ".read": "auth != null && (data.child('a').val() === auth.uid || data.child('b').val() === auth.uid)",
+          ".write": "auth != null && (data.child('a').val() === auth.uid || data.child('b').val() === auth.uid || (!data.exists() && newData.child('a').val() === auth.uid))"
+        }
+      }
+    }
+  }
+}

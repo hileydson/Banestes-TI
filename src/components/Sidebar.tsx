@@ -1,11 +1,12 @@
 import { NavLink } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { BarChart3, Bookmark, BookOpen, FileText, Layers, LogOut, PlayCircle, Settings, ShieldCheck, Stamp, Trophy, X } from 'lucide-react'
+import { BarChart3, Bookmark, BookOpen, FileText, Gamepad2, Layers, LogOut, PlayCircle, Settings, ShieldCheck, Stamp, Trophy, X } from 'lucide-react'
 import { useSession } from '../lib/session'
 import { ehAdmin } from '../lib/ajustes'
 import { useVersao } from '../lib/versao'
 
 const itens = [
+  { to: '/jogo', label: 'Jogo do Banestes', icon: Gamepad2 },
   { to: '/', label: 'Teste rápido', icon: PlayCircle },
   { to: '/materia', label: 'Teste por matéria', icon: Layers },
   { to: '/real', label: 'Teste prova real', icon: Stamp },
