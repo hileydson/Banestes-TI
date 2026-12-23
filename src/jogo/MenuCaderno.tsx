@@ -1,7 +1,7 @@
 // Menu do jogo em forma de caderno: perfil, ranking, resultados (as mesmas telas do site),
 // quem está online e os controles.
 import { useEffect, useRef } from 'react'
-import { motion } from 'motion/react'
+import { motion, useIsPresent } from 'motion/react'
 import Ranking from '../pages/Ranking'
 import Resultados from '../pages/Resultados'
 import { useSession } from '../lib/session'
@@ -55,9 +55,13 @@ export default function MenuCaderno({ aba, setAba, perfis, posicao, online, nome
   }, [aba])
   const abaRef = useRef(aba)
   abaRef.current = aba
+  // fechando (animação de saída): para de ouvir os controles na hora, senão as setas
+  // trocariam de aba e reabririam o caderno
+  const presente = useIsPresent()
   useEffect(
-    () =>
-      entrada.empilhar((b) => {
+    () => {
+      if (!presente) return
+      return entrada.empilhar((b) => {
         const i = ABAS.findIndex((a) => a.id === abaRef.current)
         if (b === 'esq' || b === 'dir') {
           setAba(ABAS[(i + (b === 'dir' ? 1 : ABAS.length - 1)) % ABAS.length].id)
@@ -65,8 +69,9 @@ export default function MenuCaderno({ aba, setAba, perfis, posicao, online, nome
         } else if (b === 'cima' || b === 'baixo') pagina.current?.scrollBy({ top: b === 'baixo' ? 160 : -160, behavior: 'smooth' })
         else if (b === 'voltar' || b === 'menu') aoFechar()
         return true
-      }),
-    [entrada, som, setAba, aoFechar]
+      })
+    },
+    [entrada, som, setAba, aoFechar, presente]
   )
   useEffect(() => {
     pagina.current?.scrollTo({ top: 0 })
@@ -130,7 +135,7 @@ export default function MenuCaderno({ aba, setAba, perfis, posicao, online, nome
                     {profile.nickname} <span className="cd-nivel">Nv {pn.nivel}</span>
                   </h3>
                   <p className="cd-mao">
-                    {cargo.curto} · ⭐ {profile.pontos} pontos{posicao ? ` · ${posicao}º no ranking` : ''}
+                    {cargo.curto} · 🎯 {profile.pontos} pontos · ⭐ {profile.jogo?.estrelas ?? 0} estrela{(profile.jogo?.estrelas ?? 0) === 1 ? '' : 's'}{posicao ? ` · ${posicao}º no ranking` : ''}
                   </p>
                   <div className="cd-xp">
                     <span style={{ width: `${pn.pct * 100}%` }} />
@@ -237,7 +242,7 @@ export default function MenuCaderno({ aba, setAba, perfis, posicao, online, nome
                         <b>{o.nick}</b>
                         <span className="cd-nivel">Nv {o.nivel}</span>
                         <small>
-                          {o.bat ? '⚔️ em batalha' : `📍 ${NOME_SALA(o.sala, nomesSalas)}`} · ⭐ {o.pontos}
+                          {o.bat ? '⚔️ em batalha' : `📍 ${NOME_SALA(o.sala, nomesSalas)}`} · 🎯 {o.pontos}
                         </small>
                       </li>
                     )
@@ -303,12 +308,21 @@ export default function MenuCaderno({ aba, setAba, perfis, posicao, online, nome
                     <td>Y / △ (ou X / ▢)</td>
                     <td>Botão ☆ Salvar questão</td>
                   </tr>
+                  <tr>
+                    <td>Usar estrela (no sorteio da matéria)</td>
+                    <td>F ou Enter</td>
+                    <td>Y / △ ou A</td>
+                    <td>Botão ⭐ Usar estrela</td>
+                  </tr>
                 </tbody>
               </table>
               <h4 className="cd-titulo">📏 Regras</h4>
               <ul className="cd-regras">
                 <li>Contra bots e guardiões: 3 questões com tempo. Acertou 2, venceu. Errou 2 (ou o tempo acabou), perdeu.</li>
                 <li>Contra usuários: quem responder primeiro vale. Acertou, o ponto é seu; errou, o ponto é do outro. Tempo esgotado, ninguém pontua. Vence quem fizer 2 pontos.</li>
+                <li>Tempo para responder: 1min20 (Raciocínio Lógico e Matemática: 2 min). Contra usuários, depois de cada resposta vocês têm uns 40 s para ler a explicação; o tempo aparece na tela.</li>
+                <li>Bots com matéria no nome (ex.: Português, Banco de Dados) só perguntam dessa matéria. Bots “Misto”, de nome comum, sorteiam a matéria a cada rodada.</li>
+                <li>⭐ Estrela coringa: ganhe 1 a cada vitória contra outro usuário. No sorteio da matéria, use a estrela para escolher a matéria da rodada (só gasta se você escolher).</li>
                 <li>Toda resposta dada no jogo vai para os seus resultados e para o ranking, como nos testes do site.</li>
                 <li>Seu nível vem dos pontos do ranking: quanto mais acertos, maior o nível.</li>
                 <li>Você pode sair a qualquer momento pelo ✕ no canto da tela.</li>

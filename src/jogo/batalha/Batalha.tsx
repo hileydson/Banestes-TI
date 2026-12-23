@@ -35,7 +35,7 @@ function Retrato({ l, lado, grande }: { l: Lutador; lado: Lado; grande?: boolean
 /* ------------------------------------------------------------------ */
 const ALTURA_FITA = 64
 
-function Sorteio({ nomes, final, cor, fx, som }: { nomes: string[]; final: string; cor: string; fx: MutableRefObject<ArenaFx | null>; som: Som }) {
+function Sorteio({ nomes, final, cor, fx, som, troca }: { nomes: string[]; final: string; cor: string; fx: MutableRefObject<ArenaFx | null>; som: Som; troca?: string }) {
   const seq = useMemo(() => {
     const base = nomes.length ? nomes : [final]
     const out: string[] = []
@@ -66,7 +66,7 @@ function Sorteio({ nomes, final, cor, fx, som }: { nomes: string[]; final: strin
             <span key={k} style={{ animationDelay: `${(k % 2) * 0.15}s` }} />
           ))}
         </div>
-        <small>🎲 SORTEIO DA MATÉRIA</small>
+        <small>{troca ? `⭐ ${troca}` : '🎲 SORTEIO DA MATÉRIA'}</small>
         <div className="bt-sorteio-janela">
           <div className="bt-sorteio-faixa" />
           <motion.div
@@ -116,6 +116,39 @@ function Sorteio({ nomes, final, cor, fx, som }: { nomes: string[]; final: strin
 }
 
 /* ------------------------------------------------------------------ */
+/* Matéria definida (bot temático e guardião): sem sorteio, direto no meio */
+/* ------------------------------------------------------------------ */
+function MateriaFixa({ nome, cor, op, fx, som }: { nome: string; cor: string; op: string; fx: MutableRefObject<ArenaFx | null>; som: Som }) {
+  useEffect(() => {
+    som.sfx('whoosh')
+    const id = window.setTimeout(() => {
+      fx.current?.sorteado(cor)
+      som.sfx('impacto')
+      window.setTimeout(() => som.sfx('confirma'), 120)
+    }, 380)
+    return () => clearTimeout(id)
+  }, [fx, som, cor])
+  return (
+    <motion.div
+      className="bt-fixa"
+      style={{ ['--cor' as string]: cor }}
+      initial={{ scale: 0.2, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      exit={{ scale: 1.8, opacity: 0, filter: 'blur(6px)' }}
+      transition={{ type: 'spring', stiffness: 200, damping: 15 }}
+    >
+      <div className="bt-sorteio-raios parou" />
+      <div className="bt-fixa-cartao">
+        <small>📚 {op} só pergunta de</small>
+        <motion.b initial={{ scale: 3, rotate: -18, opacity: 0 }} animate={{ scale: 1, rotate: -4, opacity: 1 }} transition={{ delay: 0.35, type: 'spring', stiffness: 320, damping: 13 }}>
+          {nome}
+        </motion.b>
+      </div>
+    </motion.div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
 /* Batalha                                                             */
 /* ------------------------------------------------------------------ */
 export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }: Props) {
@@ -129,6 +162,9 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
   const [resumo, setResumo] = useState<string | null>(null)
   const [tremendo, setTremendo] = useState(false)
   const [saindo, setSaindo] = useState(false)
+  const [, setAgora] = useState(0) // só faz a tela redesenhar enquanto há contagem
+  const agora = Date.now()
+  const [selEstrela, setSelEstrela] = useState(0)
   const { salvas, alternarSalva } = useSession()
   const rolagem = useRef<HTMLDivElement>(null)
   const palco = useRef<HTMLCanvasElement>(null)
@@ -179,6 +215,23 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
     }, 100)
     return () => clearInterval(id)
   }, [e.fase, e.fimEm, e.duracao, som])
+
+  // relógio para as contagens visíveis (estrela, escolha da matéria, fechamento da explicação)
+  const contando = (e.fase === 'roleta' && !!(e.estrelaAte || e.escolherAte)) || (e.fase === 'resultado' && !!e.fechaEm)
+  useEffect(() => {
+    if (!contando) return
+    setAgora(Date.now())
+    const id = window.setInterval(() => setAgora(Date.now()), 250)
+    return () => clearInterval(id)
+  }, [contando])
+
+  // estrela: alguém começou a escolher / a matéria foi trocada
+  useEffect(() => {
+    if (e.escolhendo) {
+      setSelEstrela(0)
+      som.sfx('convite')
+    }
+  }, [e.escolhendo, som])
 
   // nova questão: volta a seleção para a primeira alternativa
   useEffect(() => {
@@ -291,8 +344,14 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
   )
 
   // controles (teclado/controle): esta camada fica por cima do mapa
-  const estadoRef = useRef({ e, sel, explicar, confirmarSaida, marcada })
-  estadoRef.current = { e, sel, explicar, confirmarSaida, marcada }
+  const estadoRef = useRef({ e, sel, explicar, confirmarSaida, marcada, selEstrela })
+  estadoRef.current = { e, sel, explicar, confirmarSaida, marcada, selEstrela }
+  const usarEstrela = useCallback(() => {
+    const st = estadoRef.current.e
+    if (st.fase !== 'roleta' || !st.estrelaAte || Date.now() > st.estrelaAte || (st.estrelas?.eu ?? 0) <= 0 || st.escolhendo) return
+    som.sfx('carga')
+    controle.usarEstrela()
+  }, [controle, som])
   useEffect(
     () =>
       entrada.empilhar((b) => {
@@ -302,6 +361,28 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
             setConfirmarSaida(false)
             controle.desistir()
           } else if (b === 'voltar') setConfirmarSaida(false)
+          return true
+        }
+        // escolhendo a matéria com a estrela
+        if (e.fase === 'roleta' && e.escolhendo === 'eu') {
+          const n = e.opcoesEstrela?.length ?? 0
+          if (b === 'cima' || b === 'esq') {
+            setSelEstrela((s) => (s + n - 1) % Math.max(1, n))
+            som.sfx('selecao')
+          } else if (b === 'baixo' || b === 'dir') {
+            setSelEstrela((s) => (s + 1) % Math.max(1, n))
+            som.sfx('selecao')
+          } else if (b === 'acao') {
+            const m = e.opcoesEstrela?.[estadoRef.current.selEstrela]
+            if (m) {
+              som.sfx('confirma')
+              controle.escolherMateria(m)
+            }
+          } else if (b === 'voltar') controle.escolherMateria(null)
+          return true
+        }
+        if (e.fase === 'roleta' && (b === 'salvar' || b === 'acao')) {
+          usarEstrela()
           return true
         }
         if (b === 'voltar' || b === 'menu') {
@@ -327,7 +408,7 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
         else if (e.fase === 'fim' && b === 'acao') fechar()
         return true
       }),
-    [entrada, controle, fechar, som, responder, salvarQuestao]
+    [entrada, controle, fechar, som, responder, salvarQuestao, usarEstrela]
   )
 
   const pips = (n: number, cor: string) => (
@@ -402,8 +483,82 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
           </motion.div>
         )}
 
-        {e.fase === 'roleta' && e.q && (
-          <Sorteio key={'sorteio' + e.rodada} nomes={e.roleta?.length ? e.roleta : [e.q.materia]} final={e.q.materia} cor={e.q.cor} fx={fx} som={som} />
+        {e.fase === 'roleta' && e.q && e.fixa && <MateriaFixa key={'fixa' + e.rodada} nome={e.q.materia} cor={e.q.cor} op={op.nome} fx={fx} som={som} />}
+        {e.fase === 'roleta' && e.q && !e.fixa && (
+          <Sorteio
+            key={'sorteio' + e.rodada + (e.troca?.materia ?? '')}
+            nomes={e.roleta?.length ? e.roleta : [e.q.materia]}
+            final={e.q.materia}
+            cor={e.q.cor}
+            fx={fx}
+            som={som}
+            troca={e.troca ? `${e.troca.lado === 'eu' ? 'Você usou' : `${op.nome} usou`} uma estrela!` : undefined}
+          />
+        )}
+        {e.fase === 'roleta' && e.estrelas && (e.estrelaAte || e.escolhendo) && (
+          <motion.div key={'estrelas' + e.rodada} className="bt-estrelas" initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }}>
+            <div className="bt-estrelas-lado eu">
+              <Retrato l={eu} lado="eu" />
+              <b>⭐ × {e.estrelas.eu}</b>
+            </div>
+            <div className="bt-estrelas-meio">
+              {e.escolhendo === 'op' ? (
+                <span className="bt-estrelas-aviso">
+                  ⭐ {op.nome} usou uma estrela e está escolhendo a matéria… {Math.max(0, Math.ceil(((e.escolherAte ?? agora) - agora) / 1000))}s
+                </span>
+              ) : e.escolhendo === 'eu' ? (
+                <span className="bt-estrelas-aviso">Escolha a matéria desta rodada</span>
+              ) : e.estrelas.eu > 0 ? (
+                <motion.button
+                  className="bt-estrela-btn"
+                  onClick={usarEstrela}
+                  disabled={!e.estrelaAte || agora > e.estrelaAte}
+                  animate={{ scale: [1, 1.06, 1] }}
+                  transition={{ repeat: Infinity, duration: 1.1 }}
+                >
+                  ⭐ Usar estrela e escolher a matéria <kbd>Y</kbd>
+                  <small>{Math.max(0, Math.ceil(((e.estrelaAte ?? agora) - agora) / 1000))}s</small>
+                </motion.button>
+              ) : (
+                <span className="bt-estrelas-aviso">
+                  {e.estrelas.op > 0 ? `${op.nome} pode usar uma estrela para trocar a matéria…` : 'Sem estrelas nesta rodada'}{' '}
+                  {Math.max(0, Math.ceil(((e.estrelaAte ?? agora) - agora) / 1000))}s
+                </span>
+              )}
+            </div>
+            <div className="bt-estrelas-lado op">
+              <b>⭐ × {e.estrelas.op}</b>
+              <Retrato l={op} lado="op" />
+            </div>
+          </motion.div>
+        )}
+        {e.fase === 'roleta' && e.escolhendo === 'eu' && (
+          <motion.div key="escolha-estrela" className="bt-escolha" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.div className="bt-escolha-caixa" initial={{ scale: 0.6, rotate: -4 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 16 }}>
+              <h3>⭐ Escolha a matéria</h3>
+              <p>
+                A estrela só é gasta se você escolher. Tempo: {Math.max(0, Math.ceil(((e.escolherAte ?? agora) - agora) / 1000))}s
+              </p>
+              <div className="bt-escolha-lista">
+                {(e.opcoesEstrela ?? []).map((m, i) => (
+                  <button
+                    key={m}
+                    className={i === selEstrela ? 'sel' : ''}
+                    onMouseEnter={() => setSelEstrela(i)}
+                    onClick={() => {
+                      som.sfx('confirma')
+                      controle.escolherMateria(m)
+                    }}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+              <button className="btn" onClick={() => controle.escolherMateria(null)}>
+                Manter a sorteada <kbd>B</kbd>
+              </button>
+            </motion.div>
+          </motion.div>
         )}
 
         {e.fase === 'pergunta' && q && e.q && (
@@ -522,6 +677,13 @@ export default function Batalha({ controle, entrada, som, aoTerminar, aoFechar }
               </div>
             </motion.div>
             <div className="bt-acoes">
+              {e.fechaEm && (
+                <span className={'bt-fecha' + (e.fechaEm - agora < 10_000 ? ' urgente' : '')}>
+                  ⏱ {e.aguardando ? `${op.nome} tem` : e.outroPronto ? `${op.nome} já deu OK · você tem` : 'Fecha em'}{' '}
+                  <b>{Math.max(0, Math.ceil((e.fechaEm - agora) / 1000))}s</b>{e.aguardando ? ' para dar OK' : ''}
+                  <i style={{ width: `${Math.max(0, Math.min(1, (e.fechaEm - agora) / 40_000)) * 100}%` }} />
+                </span>
+              )}
               <motion.button className={'bt-salvar' + (salvas[e.q.id] ? ' salva' : '')} onClick={salvarQuestao} whileTap={{ scale: 0.92 }}>
                 <motion.span key={String(!!salvas[e.q.id])} initial={{ scale: 0.2, rotate: -120 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 13 }}>
                   {salvas[e.q.id] ? '★' : '☆'}

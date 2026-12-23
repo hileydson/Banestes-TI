@@ -327,7 +327,7 @@ export class Cena {
     for (const n of this.npcs) {
       const perto = Math.hypot(n.x - e.x, n.y - e.y) < 150
       const esc = n.escala ?? 1
-      if (n.nivel) desenharEtiqueta(ctx, n.x, n.y - 56 * esc, n.nome, `Nv ${n.nivel}`, n.visual.cor)
+      if (n.nivel) desenharEtiqueta(ctx, n.x, n.y - 56 * esc, n.nome, `${n.titulo ? n.titulo + ' · ' : ''}Nv ${n.nivel}`, n.visual.cor)
       else if (perto || n.titulo === 'Guardião') desenharEtiqueta(ctx, n.x, n.y - 56 * esc, n.nome, n.titulo ?? null, n.visual.cor)
     }
     for (const o of this.outros.values()) {

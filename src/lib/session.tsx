@@ -236,6 +236,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (b.pvp && b.venceu === true) j.pv++
         if (b.pvp && b.venceu === false) j.pd++
         if (b.guardiao && b.venceu) (j.guardioes ??= {})[b.guardiao] = (j.guardioes[b.guardiao] ?? 0) + 1
+        if (b.estrelasUsadas || b.estrelaGanha) j.estrelas = Math.max(0, (j.estrelas ?? 0) - (b.estrelasUsadas ?? 0) + (b.estrelaGanha ? 1 : 0))
       }
       if (tipo === 'prova') {
         p.provas += 1

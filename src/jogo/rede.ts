@@ -198,6 +198,7 @@ export interface InfoJogador {
   nivel: number
   cor: string
   cargo: CargoId
+  estrelas?: number // estrelas coringa que a pessoa traz para a batalha
 }
 
 const VALIDADE = 40_000 // presença sem sinal há mais que isso some do mapa

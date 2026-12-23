@@ -32,6 +32,16 @@ export interface EstadoBatalha {
   vencedor?: Lado | 'empate'
   motivo?: 'normal' | 'wo' | 'desistencia'
   roleta?: string[] // matérias que giram na roleta
+  fixa?: boolean // bot temático/guardião: matéria já definida, sem sorteio
+  fechaEm?: number // pvp: Date.now() em que a revisão fecha sozinha (só depois que alguém deu OK)
+  outroPronto?: boolean // pvp: o adversário já deu OK na revisão
+  // estrela coringa (troca a matéria sorteada)
+  estrelas?: { eu: number; op: number }
+  estrelaAte?: number // Date.now() até quando dá para usar a estrela nesta rodada
+  escolhendo?: Lado // quem usou a estrela e está escolhendo a matéria
+  escolherAte?: number
+  opcoesEstrela?: string[] // matérias que dá para escolher
+  troca?: { lado: Lado; materia: string } // a matéria desta rodada foi trocada com estrela
 }
 
 export interface ControleBatalha {
@@ -45,18 +55,20 @@ export interface ControleBatalha {
   desistir(): void
   destruir(): void
   respostasMinhas(): Resposta[]
+  usarEstrela(): void
+  escolherMateria(curto: string | null): void // null = desistiu de trocar (a estrela não é gasta)
+  estrelasUsadas(): number
 }
 
 export const PONTOS_PARA_VENCER = 2
 
-/** Tempo para responder: questões longas ou com texto de apoio ganham mais tempo */
+/** Tempo para responder: 1min20; Raciocínio Lógico (e a matemática da mesma matéria do banco) 2 min */
 export function duracaoDa(q: Question | undefined): number {
-  if (!q) return 60_000
-  let s = 60
-  if (q.t) s += 30
-  if (q.q.length > 400) s += 15
-  return Math.min(105, s) * 1000
+  return q?.m === 'RLE' ? 120_000 : 80_000
 }
+
+export const ESTRELA_JANELA_MS = 5000 // depois do sorteio, tempo extra para decidir se usa a estrela
+export const ESTRELA_ESCOLHA_MS = 15_000 // tempo para escolher a matéria depois de usar a estrela
 
 export class Emissor {
   private ouvintes = new Set<(e: EstadoBatalha) => void>()

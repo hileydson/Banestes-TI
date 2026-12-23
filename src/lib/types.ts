@@ -42,6 +42,7 @@ export interface JogoStats {
   pv: number
   pd: number
   guardioes?: Record<string, number>
+  estrelas?: number // estrelas coringa: +1 a cada vitória contra outro usuário; usadas para trocar a matéria sorteada
 }
 
 export interface Progress {
@@ -93,7 +94,7 @@ export interface Attempt {
   cargo?: CargoId // perfil em que foi feito
   nota?: number
   duracaoSeg?: number
-  batalha?: { contra: string; pvp: boolean; venceu: boolean | null; guardiao?: string } // tipo 'jogo' (venceu null = empate)
+  batalha?: { contra: string; pvp: boolean; venceu: boolean | null; guardiao?: string; estrelaGanha?: boolean; estrelasUsadas?: number } // tipo 'jogo' (venceu null = empate)
 }
 
 export interface ExamQuestion {

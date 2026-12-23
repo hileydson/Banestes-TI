@@ -3,7 +3,7 @@
 // teclado e controle. Tudo o que for respondido aqui é gravado como nos testes do site.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useIsPresent } from 'motion/react'
 import { useSession } from '../lib/session'
 import { rostoDe } from '../lib/rostos'
 import { AREA_BY_ID } from '../lib/materias'
@@ -19,7 +19,7 @@ import { Cena, type Alvo } from './cena'
 import { criarMundo, definirPodio, nomeGuardiao, T, type NpcDef, type Porta, type Sala } from './mundo'
 import { corDoUid, nivelDe, posicaoNoRanking, progressoNivel, topoDoRanking } from './nivel'
 import { imagem, type Visual } from './personagem'
-import { botPorId, BOTS, paraBatalha, poolMateria, questoesArena, sortear } from './bots'
+import { botGenerico, botPorId, botsDoPerfil, paraBatalha, poolMateria, questaoDaMateria, questoesArena, questoesDoTema, sortear, temaDoBot } from './bots'
 import { abrirBanco, Rede, type Convite, type InfoJogador, type Presenca } from './rede'
 import { BatalhaBot } from './batalha/bot'
 import { BatalhaPvp } from './batalha/pvp'
@@ -210,13 +210,29 @@ export default function Jogo() {
       // bots da Arena em lugares livres
       const livres: { x: number; y: number }[] = []
       for (let j = 3; j < s.h - 3; j++) for (let i = 2; i < s.w - 2; i++) if (!s.solido[j * s.w + i] && !s.solido[j * s.w + i + 1]) livres.push({ x: (i + 0.5) * T, y: (j + 0.8) * T })
-      const escolhidos = [...BOTS].sort(() => Math.random() - 0.5).slice(0, 12)
+      // 10 bots de matéria (o assunto aparece no nome) e 4 genéricos (qualquer matéria, com sorteio)
+      const embaralhar = <T,>(l: T[]) => [...l].sort(() => Math.random() - 0.5)
+      const doPerfil = botsDoPerfil(cargo)
+      const escolhidos = [...embaralhar(doPerfil.filter((b) => !botGenerico(b))).slice(0, 10), ...embaralhar(doPerfil.filter(botGenerico)).slice(0, 4)]
       return escolhidos.map((b) => {
         const p = livres.splice(Math.floor(Math.random() * livres.length), 1)[0]
-        return { id: 'bot-' + b.id, nome: b.nome, x: p.x, y: p.y, dir: 'baixo', visual: b.visual, acao: { tipo: 'bot', botId: b.id }, vagar: true, nivel: b.nivel(meuNivel), rotulo: 'Batalhar' }
+        const tema = temaDoBot(b, cargo)
+        return {
+          id: 'bot-' + b.id,
+          nome: b.nome,
+          titulo: tema ? tema.rotulo : '🎲 Misto',
+          x: p.x,
+          y: p.y,
+          dir: 'baixo',
+          visual: b.visual,
+          acao: { tipo: 'bot', botId: b.id },
+          vagar: true,
+          nivel: b.nivel(meuNivel),
+          rotulo: 'Batalhar'
+        }
       })
     },
-    [meuNivel]
+    [meuNivel, cargo]
   )
 
   const irPara = useCallback(
@@ -348,7 +364,8 @@ export default function Jogo() {
     if (profile) rede.current?.atualizarNivel(meuNivel, profile.pontos)
   }, [meuNivel, profile])
 
-  const infoMinha = (): InfoJogador => ({ nick: meuNick, nivel: meuNivel, cor: corDoUid(user?.uid ?? ''), cargo: cargo.id })
+  const minhasEstrelas = profile?.jogo?.estrelas ?? 0
+  const infoMinha = (): InfoJogador => ({ nick: meuNick, nivel: meuNivel, cor: corDoUid(user?.uid ?? ''), cargo: cargo.id, estrelas: sessaoRef.current.profile?.jogo?.estrelas ?? 0 })
 
   /* ---------------- batalhas ---------------- */
   const eu: Lutador = { nome: meuNick, nivel: meuNivel, visual: meuVisual }
@@ -376,6 +393,11 @@ export default function Jogo() {
       const venceu = e.vencedor === 'eu' ? true : e.vencedor === 'op' ? false : null
       const batalhaInfo: NonNullable<Attempt['batalha']> = { contra: b.contra, pvp: b.controle.modo === 'pvp', venceu }
       if (b.guardiao && venceu) batalhaInfo.guardiao = b.guardiao
+      // estrela coringa: +1 por vitória contra outro usuário (menos W.O., quando o outro só caiu)
+      const ganhou = batalhaInfo.pvp && venceu === true && e.motivo !== 'wo'
+      const usadas = b.controle.estrelasUsadas()
+      if (ganhou) batalhaInfo.estrelaGanha = true
+      if (usadas) batalhaInfo.estrelasUsadas = usadas
       try {
         await sessaoRef.current.record('jogo', respostas, { batalha: batalhaInfo })
       } catch {
@@ -383,8 +405,9 @@ export default function Jogo() {
       }
       const ac = respostas.filter((r) => r.marcada !== undefined && getQuestion(r.id)?.c === r.marcada).length
       const er = respostas.length - ac
-      if (!respostas.length) return 'Você não respondeu nenhuma questão nesta batalha.'
-      return `Registrado no ranking: ${ac} acerto${ac === 1 ? '' : 's'} (+${ac} ponto${ac === 1 ? '' : 's'}) e ${er} erro${er === 1 ? '' : 's'}.`
+      const estrela = ganhou ? ' ⭐ Você ganhou uma estrela coringa!' : ''
+      if (!respostas.length) return 'Você não respondeu nenhuma questão nesta batalha.' + estrela
+      return `Registrado no ranking: ${ac} acerto${ac === 1 ? '' : 's'} (+${ac} ponto${ac === 1 ? '' : 's'}) e ${er} erro${er === 1 ? '' : 's'}.${estrela}`
     },
     []
   )
@@ -402,10 +425,27 @@ export default function Jogo() {
   const batalharBot = (botId: string) => {
     const b = botPorId(botId)
     if (!b) return
-    const qs = questoesArena(questions, cargo, new Set(sessaoRef.current.progress.correct))
+    const acertadas = new Set(sessaoRef.current.progress.correct)
+    const tema = temaDoBot(b, cargo)
+    if (tema) {
+      // bot de matéria: as 3 questões são da matéria dele, sem sorteio
+      const t = questoesDoTema(questions, cargo, b, acertadas)
+      if (!t || t.qs.length < 3) return avisar('Sem questões suficientes dessa matéria.')
+      const op: Lutador = { nome: b.nome, nivel: b.nivel(meuNivel), visual: b.visual, titulo: t.rotulo }
+      return comecarBatalha({ controle: new BatalhaBot(eu, op, t.qs, [t.rotulo], { fixa: true }), contra: b.nome })
+    }
+    const qs = questoesArena(questions, cargo, acertadas)
     if (qs.length < 3) return avisar('Sem questões suficientes no banco.')
     const op: Lutador = { nome: b.nome, nivel: b.nivel(meuNivel), visual: b.visual }
-    comecarBatalha({ controle: new BatalhaBot(eu, op, qs, cargo.materias.map((m) => m.curto)), contra: b.nome })
+    const materias = cargo.materias.map((m) => m.curto)
+    comecarBatalha({
+      controle: new BatalhaBot(eu, op, qs, materias, {
+        estrelas: sessaoRef.current.profile?.jogo?.estrelas ?? 0,
+        materiasEstrela: materias,
+        trocar: (curto, excluir) => questaoDaMateria(questions, cargo, curto, acertadas, excluir)
+      }),
+      contra: b.nome
+    })
   }
 
   const batalharGuardiao = (materia: string, area?: string) => {
@@ -418,7 +458,7 @@ export default function Jogo() {
     const nomeArea = area ? AREA_BY_ID[area]?.nome ?? area : undefined
     const op: Lutador = { nome: nomeGuardiao(mc.id), titulo: 'Guardião', nivel: meuNivel + 2, visual: npc?.visual ?? { inicial: 'G', cor: mc.cor, bot: true } }
     if (nomeArea) qs.forEach((q) => (q.materia = nomeArea))
-    comecarBatalha({ controle: new BatalhaBot(eu, op, qs, nomeArea ? [nomeArea] : [mc.curto]), contra: op.nome, guardiao: area ? `${mc.id}:${area}` : mc.id })
+    comecarBatalha({ controle: new BatalhaBot(eu, op, qs, nomeArea ? [nomeArea] : [mc.curto], { fixa: true }), contra: op.nome, guardiao: area ? `${mc.id}:${area}` : mc.id })
   }
 
   const iniciarPvp = async (id: string, host: boolean, opUid: string) => {
@@ -616,12 +656,16 @@ export default function Jogo() {
       case 'bot': {
         const b = botPorId(acao.botId)
         if (!b) return
+        const tema = temaDoBot(b, cargo)
         return setModal({
           tipo: 'dialogo',
-          nome: `${b.nome} · Nv ${b.nivel(meuNivel)}`,
-          falas: [b.provocacoes[Math.floor(Math.random() * b.provocacoes.length)]],
+          nome: `${b.nome} · ${tema ? tema.rotulo : 'Misto'} · Nv ${b.nivel(meuNivel)}`,
+          falas: [
+            b.provocacoes[Math.floor(Math.random() * b.provocacoes.length)] +
+              (tema ? ` (Comigo são só questões de ${tema.rotulo}!)` : ' (Comigo cai qualquer matéria: tem sorteio a cada rodada.)')
+          ],
           opcoes: [
-            { rotulo: '⚔️ Batalhar (3 questões)', acao: () => batalharBot(b.id) },
+            { rotulo: tema ? `⚔️ Batalhar (3 questões de ${tema.rotulo})` : '⚔️ Batalhar (3 questões, matéria sorteada)', acao: () => batalharBot(b.id) },
             { rotulo: 'Agora não', acao: () => setModal(null) }
           ]
         })
@@ -687,7 +731,7 @@ export default function Jogo() {
             <div>
               <b>{profile.nickname}</b>
               <small>
-                Nível {pn.nivel} · ⭐ {profile.pontos} pontos{posicao ? ` · ${posicao}º no ranking` : ''}
+                Nível {pn.nivel} · 🎯 {profile.pontos} pontos{posicao ? ` · ${posicao}º no ranking` : ''}
               </small>
             </div>
           </div>
@@ -721,14 +765,33 @@ export default function Jogo() {
               <span style={{ width: `${pn.pct * 100}%` }} />
             </div>
             <small>
-              ⭐ {profile.pontos}
+              🎯 {profile.pontos} pts
               {posicao ? ` · #${posicao}` : ''} · ⚔️ {j.v}V {j.d}D
             </small>
           </div>
+          <motion.span key={minhasEstrelas} className={'jg-estrelas' + (minhasEstrelas ? '' : ' zero')} title="Estrelas coringa: ganhe vencendo outro usuário; use no sorteio da matéria" initial={{ scale: 1.8, rotate: -40 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 12 }}>
+            ⭐<b>{minhasEstrelas}</b>
+          </motion.span>
         </button>
         <button className={'jg-online ' + statusRede} onClick={() => setMenu('online')} title={statusRede === 'indisponivel' ? 'Multiplayer indisponível' : 'Quem está online'}>
           {statusRede === 'ok' ? `🟢 ${online.length + 1} online` : statusRede === 'conectando' ? '⏳ conectando…' : '⚪ offline'}
         </button>
+        {statusRede === 'ok' && online.length > 0 && (
+          <ul className="jg-online-lista">
+            {[...online]
+              .sort((a, b) => b.nivel - a.nivel || a.nick.localeCompare(b.nick))
+              .slice(0, 8)
+              .map((o) => (
+                <motion.li key={o.uid} layout initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} style={{ ['--c' as string]: o.cor }}>
+                  <i />
+                  <span>{o.nick}</span>
+                  <em>Nv {o.nivel}</em>
+                  {o.bat && <small>⚔️</small>}
+                </motion.li>
+              ))}
+            {online.length > 8 && <li className="mais">+{online.length - 8} online</li>}
+          </ul>
+        )}
       </div>
       <div className="jg-botoes-topo">
         <button onClick={() => setMenu('perfil')} title="Caderno (menu)" aria-label="Abrir caderno">
@@ -999,16 +1062,16 @@ function Leitura({ assunto, entrada, som, aoFechar }: { assunto: Assunto; entrad
   }, [assunto.id, entendido, som, updateEstudo])
   const marcarRef = useRef(marcar)
   marcarRef.current = marcar
-  useEffect(
-    () =>
-      entrada.empilhar((b) => {
-        if (b === 'voltar' || b === 'menu') aoFechar()
-        else if (b === 'acao') marcarRef.current()
-        else if (b === 'baixo' || b === 'cima') ref.current?.scrollBy({ top: b === 'baixo' ? 200 : -200, behavior: 'smooth' })
-        return true
-      }),
-    [entrada, aoFechar]
-  )
+  const presente = useIsPresent() // fechando: para de ouvir os controles
+  useEffect(() => {
+    if (!presente) return
+    return entrada.empilhar((b) => {
+      if (b === 'voltar' || b === 'menu') aoFechar()
+      else if (b === 'acao') marcarRef.current()
+      else if (b === 'baixo' || b === 'cima') ref.current?.scrollBy({ top: b === 'baixo' ? 200 : -200, behavior: 'smooth' })
+      return true
+    })
+  }, [entrada, aoFechar, presente])
   const minutos = Math.max(1, Math.round(assunto.corpo.split(/\s+/).length / 170))
   return (
     <motion.div className="jg-modal-fundo leitura" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>

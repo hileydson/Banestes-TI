@@ -1,6 +1,6 @@
 // Peças de interface do jogo que funcionam com toque, mouse, teclado e controle
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { motion } from 'motion/react'
+import { motion, useIsPresent } from 'motion/react'
 import type { Botao, Entrada } from './entrada'
 import type { Som } from './som'
 
@@ -19,9 +19,12 @@ export function Escolhas({ opcoes, entrada, som, aoVoltar, colunas, inicial = 0 
   const ref = useRef({ sel, opcoes, aoVoltar })
   ref.current = { sel, opcoes, aoVoltar }
   const lista = useRef<HTMLDivElement>(null)
+  // janela fechando (animação de saída): não recebe mais os controles
+  const presente = useIsPresent()
   useEffect(
-    () =>
-      entrada.empilhar((b: Botao) => {
+    () => {
+      if (!presente) return
+      return entrada.empilhar((b: Botao) => {
         const { sel, opcoes, aoVoltar } = ref.current
         if (b === 'cima' || b === 'esq') {
           setSel((s) => (s + opcoes.length - 1) % opcoes.length)
@@ -34,8 +37,9 @@ export function Escolhas({ opcoes, entrada, som, aoVoltar, colunas, inicial = 0 
           opcoes[sel]?.acao()
         } else if (b === 'voltar' || b === 'menu') aoVoltar?.()
         return true
-      }),
-    [entrada, som]
+      })
+    },
+    [entrada, som, presente]
   )
   useEffect(() => {
     lista.current?.children[sel]?.scrollIntoView({ block: 'nearest' })
@@ -94,15 +98,16 @@ export function Dialogo({ nome, falas, entrada, som, aoFim, extra }: { nome: str
   const aoFimRef = useRef(aoFim)
   aoFimRef.current = aoFim
   const temExtra = !!extra && completo && i + 1 === falas.length
+  const presente = useIsPresent()
   useEffect(() => {
-    // com opções no fim da fala, quem recebe os botões é a lista de opções
-    if (temExtra) return
+    // com opções no fim da fala, quem recebe os botões é a lista de opções; fechando, ninguém
+    if (temExtra || !presente) return
     return entrada.empilhar((b) => {
       if (b === 'acao') avancarRef.current()
       else if (b === 'voltar' || b === 'menu') aoFimRef.current()
       return true
     })
-  }, [entrada, temExtra])
+  }, [entrada, temExtra, presente])
   return (
     <motion.div className="jg-dialogo" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} onClick={avancar}>
       <b className="jg-dialogo-nome">{nome}</b>
