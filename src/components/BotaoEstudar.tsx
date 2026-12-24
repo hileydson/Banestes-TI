@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { useNavigate } from 'react-router-dom'
-import { BookOpen, ExternalLink, GraduationCap, X } from 'lucide-react'
+import { BookOpen, CheckCircle2, Circle, ExternalLink, GraduationCap, X } from 'lucide-react'
 import { useSession } from '../lib/session'
 import { materiaDaQuestao } from '../lib/cargos'
 import { blocos, loadEstudo, type Assunto } from '../lib/estudo'
@@ -49,9 +49,18 @@ export default function BotaoEstudar({ q }: { q: Question }) {
 
 function PopupEstudo({ assunto, aberto, onClose }: { assunto: Assunto; aberto: boolean; onClose(): void }) {
   const nav = useNavigate()
-  const { cargo } = useSession()
+  const { cargo, estudo, updateEstudo } = useSession()
   const bs = useMemo(() => blocos(assunto.corpo), [assunto])
   const materia = cargo.materias.find((m) => m.id === assunto.materia)
+  const entendido = !!estudo.entendidos[assunto.id]
+  // Mesmo “Já entendi este assunto” da aba Estudo: marca/desmarca o assunto como estudado
+  const marcar = () =>
+    updateEstudo((e) => {
+      const ent = { ...e.entendidos }
+      if (ent[assunto.id]) delete ent[assunto.id]
+      else ent[assunto.id] = Date.now()
+      return { ...e, entendidos: ent }
+    })
 
   useEffect(() => {
     if (!aberto) return
@@ -90,6 +99,10 @@ function PopupEstudo({ assunto, aberto, onClose }: { assunto: Assunto; aberto: b
                 <BlocoView key={i} b={b} />
               ))}
             </div>
+            <motion.button className={'btn estudo-entendi estudo-pop-entendi' + (entendido ? ' feito' : '')} onClick={marcar} whileTap={{ scale: 0.97 }}>
+              {entendido ? <CheckCircle2 size={18} /> : <Circle size={18} />}
+              {entendido ? 'Entendido! (toque para desmarcar)' : 'Já entendi este assunto'}
+            </motion.button>
             <div className="estudo-pop-rodape">
               <button className="btn ghost sm" onClick={onClose}>
                 <BookOpen size={16} /> Voltar à revisão
